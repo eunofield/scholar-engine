@@ -21,7 +21,9 @@ _SCHOLAR_NAMES: dict[str, tuple[str, str, str]] = {
     "mencius": ("Mencius", "Mencius", "孟子"),
     "zhuangzi": ("Zhuangzi", "Zhuangzi", "庄子"),
     "laozi": ("Laozi", "Laozi", "老子"),
+    "mozi": ("Mozi", "Mozi", "墨子"),
     "zhuxi": ("Zhu Xi", "Zhu Xi", "朱熹"),
+    "russell": ("Bertrand Russell", "Russell", "伯特兰·罗素"),
     "lewis": ("David Lewis", "Lewis", "大卫·刘易斯"),
     "woodward": ("James Woodward", "Woodward", "詹姆斯·伍德沃德"),
 }

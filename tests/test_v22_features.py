@@ -70,6 +70,19 @@ def test_citation_formatter_variants_and_fetch(tmp_path: Path) -> None:
     assert zh_cites["short"] == "《论语》1.1"
     assert "孔子. 论语[M]. (krp-lzh): 1.1." == zh_cites["gbt7714"]
 
+    mozi_cites = format_citations(
+        "mozi",
+        "mozi:jing",
+        "A1",
+        title_orig="墨子·經上",
+        title_zh="墨子·经上",
+        edition_id="krp-lzh",
+        citation_scheme="kanripo",
+        language="lzh",
+    )
+    assert mozi_cites["short"] == "《墨子·经上》A1"
+    assert mozi_cites["gbt7714"] == "墨子. 墨子·经上[M]. (krp-lzh): A1."
+
     # Verify fetch_parallel attaches citations
     scholar_dir = tmp_path / "scholars" / "plato"
     scholar_dir.mkdir(parents=True)
