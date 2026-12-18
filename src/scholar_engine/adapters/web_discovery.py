@@ -134,7 +134,7 @@ class PhilArchiveOaiClient:
         url = f"{self.endpoint}?{urllib.parse.urlencode(params)}"
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": "ScholarEngine/2.1"},
+            headers={"User-Agent": "ScholarEngine/2.2"},
         )
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             xml_bytes = resp.read()

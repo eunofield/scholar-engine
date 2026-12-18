@@ -53,7 +53,7 @@ def init_scholar(
 
     if not manifest_path.exists() or force:
         draft_manifest: dict[str, Any] = {
-            "schema_version": "2.1",
+            "schema_version": "2.2",
             "scholar_id": scholar_id,
             "display_name": {
                 "zh": scholar_id,

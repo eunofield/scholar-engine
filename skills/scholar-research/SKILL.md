@@ -13,6 +13,7 @@ Use the `scholar` CLI (with `--json` for structured reads) for all corpus operat
 2. Present the tiered edition inventory to the user:
    - **Tier A (`critical_open`)**: Auto-ingested from Git TEI-XML / KRP.
    - **Tier B (`private_authoritative`)**: Ask user to place copyrighted editions / modern translations in `scholars/{scholar_id}/raw_drop/` and configure `manifest.yaml`.
+   - **Zotero 7 is strictly optional**: Never force non-Zotero users to install it or ask them to look up 8-character `zotero_item_key` values manually; follow the 3-branch AI-assisted Zotero co-setup protocol in `references/onboarding-sop.md`.
 3. Run `uv run scholar ingest {scholar_id}` and `uv run scholar qa {scholar_id}`.
 4. Report `qa_report.md` metrics (passage count, anchor coverage, footnote count by layer, missing editions). Declare the scholar workspace ready only after QA passes (or the user explicitly approves warnings).
 - Detailed steps: read `references/onboarding-sop.md`.
@@ -24,7 +25,7 @@ Use the `scholar` CLI (with `--json` for structured reads) for all corpus operat
    - `uv run scholar toc {scholar_id} --work-key {work_key} --depth 2`
    - `uv run scholar search {scholar_id} "{query}" --mode fts --category core_treatise --json` (uses `--core-first` by default; pass `--no-core-first` or `--category` to adjust scope)
 3. **Gather evidence before synthesizing (PaperQA discipline)**:
-   - Call `uv run scholar fetch {scholar_id} --work-key {work_key} --anchor {anchor} --all-editions --window 1 --json` to inspect full parallel passages, layered notes, and formatted `citations` (`short`, `chicago`, `gbt7714`).
+   - Call `uv run scholar fetch {scholar_id} --work-key {work_key} --anchor {anchor} --all-editions --window 1 --json` to inspect full parallel passages, layered notes, and formatted `citations` (`short`, `zh_humanities`, `chicago`, `gbt7714`, `bibtex`).
    - Evaluate supporting passages and counter-evidence before drafting.
 4. **Strict four-layer separation**: In your answer, explicitly distinguish:
    - 【原典正文】 (`passages.text_raw`)
@@ -48,4 +49,4 @@ Use the `scholar` CLI (with `--json` for structured reads) for all corpus operat
 4. Run dual-track verification before delivery:
    - `uv run scholar topic-verify {draft.md}` (routes every `[@work_key#anchor]` to its scholar DB and separately audits all `[待核验: ...]` leads).
 5. Render an offline academic HTML reading page on demand:
-   - `uv run scholar render vault/topics/{topic_slug}/ledger.md` (generates a single-file `.html` with ToC sidebar, clickable citation capsules, slide-over 4-layer primary-source drawer, one-click citation copy, and pending-lead badges).
+   - `uv run scholar render vault/topics/{topic_slug}/ledger.md` (generates a single-file `.html` with ToC sidebar, clickable citation capsules, slide-over 4-layer primary-source drawer, 5-format citation copy with saved style preference, clickable `[待核验]` explanation popovers, and `? 徽章说明` dual-track legend).

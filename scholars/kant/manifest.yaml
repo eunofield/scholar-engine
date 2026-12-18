@@ -1,9 +1,9 @@
 # ==============================================================================
-# ScholarEngine v2.1 - Scholar Manifest (Kant / 康德)
+# ScholarEngine v2.2 - Scholar Manifest (Kant / 康德)
 # 路径: scholars/kant/manifest.yaml
 # ==============================================================================
 
-schema_version: "2.1"
+schema_version: "2.2"
 scholar_id: "kant"
 
 display_name:

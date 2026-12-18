@@ -1,4 +1,4 @@
-# ScholarEngine v2.1 Open Corpus Registry (Tiered)
+# ScholarEngine v2.2 Open Corpus Registry (Tiered)
 # Tier 1: Direct Git authoritative corpora (no brittle web scrapers)
 # Tier 2: Compliant API / rate-limited discovery sources
 # Tier 3: Controlled local private ingestion (raw_drop / Zotero)
