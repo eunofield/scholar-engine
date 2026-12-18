@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ScholarEngine · 面向人文与哲学研究的 AI 协作工作台</title>
-  <meta name="description" content="免费开源、本地优先的人文与哲学研究工作台：围绕研究问题长程累积台账，按标准边码对齐多语种原典与分层注疏，自动核验直接引文，并生成离线精读网页。">
+  <meta name="description" content="免费开源、保存在自己电脑上的人文与哲学研究工作台：围绕研究问题积累笔记，按国际通行的原典页码对照外文原著与中译本，自动核对每一处直接引文，并生成清爽的离线阅读网页。">
   <meta property="og:title" content="ScholarEngine · Eunofield">
-  <meta property="og:description" content="面向人文与哲学研究的 AI 协作工作台：问题导向研究台账、多语种原典与注疏对齐、确定性引文核验，以及离线学术阅读页。">
+  <meta property="og:description" content="零技术门槛的人文与哲学 AI 研究工作台：问题研究台账、多版本原典对照、逐字引文核对，以及打开就能看的离线精读网页。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://scholar.eunofield.com">
   <link rel="canonical" href="https://scholar.eunofield.com/">
@@ -22,8 +22,8 @@
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#howto" data-i18n="nav_howto">怎么用</a>
-        <a href="#sources" data-i18n="nav_sources">原典与底本</a>
-        <a href="#features" data-i18n="nav_features">核心能力</a>
+        <a href="#sources" data-i18n="nav_sources">支持哪些书和资料</a>
+        <a href="#features" data-i18n="nav_features">能帮你做什么</a>
         <a href="#developers" data-i18n="nav_developers">开发者参考</a>
       </nav>
       <div class="header-actions">
@@ -42,33 +42,33 @@
         <div class="hero-center">
           <h1 class="hero-title" data-i18n="hero_title">面向人文与哲学研究的 AI 协作工作台。</h1>
           <p class="hero-subtitle" data-i18n="hero_subtitle">
-            围绕研究问题长程累积台账，按标准边码对齐多语种原典与注疏，自动核验直接引文，并生成离线精读网页。
+            不用懂任何代码，让 AI 帮你围绕研究问题整理笔记、按标准页码对照外文原典与译本、逐字核对每一处引文，并生成双击就能看的离线阅读网页。
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="cta_demo">查看研究台账示例 ↗</a>
+            <a class="btn btn-primary" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="cta_demo">先看一份研究笔记示例 ↗</a>
           </div>
         </div>
 
         <a class="stage-shell" href="./demo.html" target="_blank" rel="noopener noreferrer" aria-label="Open rendered ledger demo">
           <div class="stage-bar">
             <span class="stage-dots"><span></span><span></span><span></span></span>
-            <span data-i18n="preview_label">离线研究台账示例 · 点击浏览完整精读页</span>
+            <span data-i18n="preview_label">离线研究笔记示例 · 点击浏览完整阅读页</span>
           </div>
           <div class="stage-body">
             <div class="stage-q" data-i18n="mock_q">研究问题：什么是因果关系 / 如何理解因果关系？</div>
             <div class="stage-grid">
               <div class="stage-item">
-                <div class="stage-item-line"><span class="status-verified">✓ @plato:euthyphro#5d</span> <span data-i18n="mock_r1">原典入库后按标准边码并行对照，引文经程序逐字核验通过。</span></div>
-                <div class="stage-meta" data-i18n="mock_m1">希腊原文与中文译本并行呈现，作者注、校勘注与译者注独立分层</div>
+                <div class="stage-item-line"><span class="status-verified">✓ 已核实原典</span> <span data-i18n="mock_r1">柏拉图《游叙弗伦》5d：已与电脑里的原典逐字核对无误。</span></div>
+                <div class="stage-meta" data-i18n="mock_m1">希腊原文与中文译本并排对照，作者注、校勘注与译者注各自独立</div>
               </div>
               <div class="stage-item">
                 <div class="stage-item-line"><span class="status-pending">待核验</span> <span data-i18n="mock_r2">康德《纯粹理性批判》第二类比 A189/B232–A211/B256</span></div>
-                <div class="stage-meta" data-i18n="mock_m2">尚未入库本地底本时明确标为线索，待补入原典后再替换为核实锚点</div>
+                <div class="stage-meta" data-i18n="mock_m2">书还没放进电脑前先标为“待核验线索”，绝不冒充已经核实</div>
               </div>
             </div>
           </div>
           <div class="stage-footer">
-            <span data-i18n="preview_footer_l">问题台账 · 多版本对照 · 双轨核验 · 兼容 Obsidian</span>
+            <span data-i18n="preview_footer_l">真伪引文分开标色 · 断网也能读 · 资料全留在自己电脑里</span>
             <span data-i18n="preview_footer_r">打开完整示例 ↗</span>
           </div>
         </a>
@@ -78,9 +78,9 @@
     <section id="howto" class="section section-subtle">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="howto_title">不需要懂代码：一次配置，之后全程用自然语言协作</h2>
+          <h2 class="section-title" data-i18n="howto_title">不需要懂技术：发一句话装好，之后全程像聊天一样使用</h2>
           <p class="section-lead" data-i18n="howto_lead">
-            只要你平时使用的是能够读写电脑文件的 AI 助手（例如 Antigravity、Claude Code、Cursor、Codex 等），先把下面这段初始化说明发给它一次，之后就能直接用日常对话推进研究。
+            不绑定某一家特定软件。只要你用的是能够读写电脑文件的 AI 助手（包括 WorkBuddy、Antigravity、Claude Code、Cursor、Trae、Codex 等海内外与国产桌面助手），先把下面这段话发给它一次，之后就能直接用日常对话推进研究。
           </p>
         </div>
 
@@ -90,37 +90,37 @@
             <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
           <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/scholar-engine 中的 AGENTS.md 与 skills/scholar-research/SKILL.md，在本机克隆并初始化 ScholarEngine 环境。以后协助我开展哲学或人文研究时：先为具体研究问题建立 vault/topics/ 台账；凡是尚未入库本地底本的出处一律标注为 [待核验: ...]，已入库底本必须通过 scholar fetch 与 scholar topic-verify 核验通过后再写入；每次更新台账后，顺手运行 scholar render 生成离线 HTML 阅读页发给我查阅。</pre>
-          <p class="prompt-hint" data-i18n="prompt_hint">提示：上面这段话直接告诉 AI 助手该遵守哪套研究规范，原样复制发给它即可。</p>
+          <p class="prompt-hint" data-i18n="prompt_hint">提示：你完全不需要看懂上面方框里的英文词，那是写给 AI 助手看的工作说明书，原样复制发给它就行。</p>
         </div>
 
-        <h3 class="collab-subhead" data-i18n="collab_title">配置好之后，日常研究怎么和 AI 交互？</h3>
+        <h3 class="collab-subhead" data-i18n="collab_title">装好之后，平时研究怎么和 AI 配合？</h3>
         <div class="collab-grid">
           <article class="collab-item">
-            <div class="step-num" data-i18n="c1_num">场景 1 · 立题建账</div>
-            <h3 data-i18n="c1_title">不必攒齐所有书，先围绕真问题建台账</h3>
-            <p class="collab-quote" data-i18n="c1_quote">“帮我围绕‘什么是因果关系’建一份研究台账，拆解核心子问题、对照主要思想家立场，并列出待核验的原典线索。”</p>
-            <p class="collab-note" data-i18n="c1_note">AI 会生成结构化的 Markdown 研究台账并渲染出离线阅读页，所有未入库出处均诚实标为待核验。</p>
+            <div class="step-num" data-i18n="c1_num">场景 1 · 立题起草</div>
+            <h3 data-i18n="c1_title">不必攒齐所有书，先围绕一个真问题开始</h3>
+            <p class="collab-quote" data-i18n="c1_quote">“帮我围绕‘什么是因果关系’建一份研究台账，拆出几个核心子问题、对照主要哲学家的看法，并把还没核实的经典出处标出来。”</p>
+            <p class="collab-note" data-i18n="c1_note">AI 会帮你整理出一份结构清晰的笔记并生成离线阅读网页，还没核对过原书的出处都会醒目标成“待核验”。</p>
           </article>
 
           <article class="collab-item">
-            <div class="step-num" data-i18n="c2_num">场景 2 · 并行精读与跨库检索</div>
-            <h3 data-i18n="c2_title">按标准边码对照译本，跨思想家联合追问</h3>
-            <p class="collab-quote" data-i18n="c2_quote">“在亚里士多德、休谟和康德库里联合检索关于‘必然性’的段落，并把康德 A189/B232 的德文原文、中译本和译者注并排调给我看。”</p>
-            <p class="collab-note" data-i18n="c2_note">AI 直接从本地语料库精确调取对应边码的原文、译本与分层注疏，避免靠记忆复述或混淆正文与脚注。</p>
+            <div class="step-num" data-i18n="c2_num">场景 2 · 对照精读与跨书查找</div>
+            <h3 data-i18n="c2_title">按标准页码并排看原文和译本，一次查多位思想家</h3>
+            <p class="collab-quote" data-i18n="c2_quote">“在亚里士多德、休谟和康德的书里一起查关于‘必然性’的段落，并把康德 A189/B232 的德文原文、中译本和译者注并排调给我看。”</p>
+            <p class="collab-note" data-i18n="c2_note">AI 直接从你电脑里的原书翻出对应页码的原文、译本与注释，不再靠模糊记忆替你复述。</p>
           </article>
 
           <article class="collab-item">
-            <div class="step-num" data-i18n="c3_num">场景 3 · 按需补书与升级锚点</div>
-            <h3 data-i18n="c3_title">随研究推进导入底本，逐条消掉“待核验”</h3>
-            <p class="collab-quote" data-i18n="c3_quote">“把我刚放进目录的这部 TEI-XML / PDF 底本入库，并把因果关系台账里对应的 [待核验] 替换成核实后的原典锚点。”</p>
-            <p class="collab-note" data-i18n="c3_note">随时补充新的开源语料、Zotero 文献或扫描版 PDF，台账随着你的阅读深度持续生长。</p>
+            <div class="step-num" data-i18n="c3_num">场景 3 · 边读边添新书</div>
+            <h3 data-i18n="c3_title">新找到的原典随时放进来，逐条消掉“待核验”</h3>
+            <p class="collab-quote" data-i18n="c3_quote">“把我刚放进文件夹的这部原著电子书整理进书库，并把因果关系笔记里对应的‘待核验’替换成核实后的正式出处。”</p>
+            <p class="collab-note" data-i18n="c3_note">不用一开始就囤齐所有文献；每补进一部可靠的原书，你的研究笔记就自动扎实一分。</p>
           </article>
 
           <article class="collab-item">
-            <div class="step-num" data-i18n="c4_num">场景 4 · 出稿核验与知识沉淀</div>
-            <h3 data-i18n="c4_title">写作前自动把关引文，定稿同步进本地知识库</h3>
-            <p class="collab-quote" data-i18n="c4_quote">“核验我这篇草稿里的所有直接引文和边码，通过后编译进本地知识库，并重新生成离线 HTML 精读页。”</p>
-            <p class="collab-note" data-i18n="c4_note">程序逐字比对通过才放行编译；日常直接用浏览器舒心阅读，需要图谱管理时随时用 Obsidian 打开。</p>
+            <div class="step-num" data-i18n="c4_num">场景 4 · 动笔前把关与归档</div>
+            <h3 data-i18n="c4_title">交稿前逐字核对引文，笔记永远留在自己硬盘里</h3>
+            <p class="collab-quote" data-i18n="c4_quote">“帮我核对这篇草稿里的所有直接引文和页码，确认无误后存进我的研究笔记库，并更新离线阅读网页。”</p>
+            <p class="collab-note" data-i18n="c4_note">程序逐字比对通过才会放行；平时双击网页就能安静阅读，以后换任何纯文本或笔记软件都能直接打开。</p>
           </article>
         </div>
       </div>
@@ -129,42 +129,36 @@
     <section id="sources" class="section section-bordered">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="sources_title">主流人文开源语料与本地文献，统一收进一个标准库</h2>
+          <h2 class="section-title" data-i18n="sources_title">平时做研究用到的各类书籍和文献，都能收进同一个书库</h2>
           <p class="section-lead" data-i18n="sources_lead">
-            每部原典都保留原文、标准边码与分层注疏（作者注、校勘注、编者注、译者注），不再把宝贵的页边码和脚注揉成一团乱码。
+            每部书都会保留原本的国际通行页码，并把正文、作者自注、校勘注和译者注分开整理，不会把页眉、页码和脚注搅成一团乱码。
           </p>
         </div>
 
         <div class="sources-grid">
           <article class="feature-item">
-            <span class="item-format">TEI-XML</span>
-            <h3 data-i18n="src1_t">欧美古典与德法哲开源语料</h3>
-            <p data-i18n="src1_d">原生解析 Perseus、First1KGreek、DTA 等标准 TEI-XML，直接提取斯特方页码、贝克尔页码、康德 A/B 版与里程碑锚点。</p>
+            <h3 data-i18n="src1_t">欧美古典与德法哲学开源电子本</h3>
+            <p data-i18n="src1_d">支持国外主流学术图书馆公开的古希腊语、拉丁语、德语经典底本，自动识别斯特方页码、贝克尔页码与康德 A/B 版页码。</p>
           </article>
           <article class="feature-item">
-            <span class="item-format">Kanripo KRP</span>
-            <h3 data-i18n="src2_t">中文古籍与传统注疏</h3>
-            <p data-i18n="src2_d">解析汉籍 KRP 文本结构，完整保留卷次、章节与传统夹注，繁简异体字检索自动规范化。</p>
+            <h3 data-i18n="src2_t">中文古籍善本与传统注疏</h3>
+            <p data-i18n="src2_d">支持汉籍电子文本，完整保留卷次、章节与传统夹注，输入简体或繁体字都能准确查到对应段落。</p>
           </article>
           <article class="feature-item">
-            <span class="item-format">MinerU PDF</span>
-            <h3 data-i18n="src3_t">扫描版 PDF 人文后处理</h3>
-            <p data-i18n="src3_d">清理页眉页脚与跨页连字符断词，识别边码标记并将底部脚注单独拆入注疏表，避免污染正文段落。</p>
+            <h3 data-i18n="src3_t">扫描版 PDF 学术书籍</h3>
+            <p data-i18n="src3_d">自动去掉扫描书里的页眉页脚、接回跨页断开的英文单词，并把书页底部的脚注单独整理出来，不打断正文阅读。</p>
           </article>
           <article class="feature-item">
-            <span class="item-format">Zotero 7 API</span>
-            <h3 data-i18n="src4_t">本地 Zotero 文献库直连</h3>
-            <p data-i18n="src4_d">通过 Zotero 7 本地接口同步题录与附件，自动生成 zotero:// 精确页码回跳链接。</p>
+            <h3 data-i18n="src4_t">你电脑里的 Zotero 文献库</h3>
+            <p data-i18n="src4_d">直接读取本地 Zotero 里的书目和 PDF 附件，查到段落后可以一键跳回原 PDF 的具体那一页。</p>
           </article>
           <article class="feature-item">
-            <span class="item-format">Markdown</span>
-            <h3 data-i18n="src5_t">个人译稿与整理底本</h3>
-            <p data-i18n="src5_d">直接导入自己整理的 Markdown 译本或讲义，按锚点与外文原典形成并行对照视图。</p>
+            <h3 data-i18n="src5_t">个人译稿、讲义与读书笔记</h3>
+            <p data-i18n="src5_d">把你自己整理的中文译稿或讲义收进书库，就能按页码与外文原著并排对照，方便反复推敲译名。</p>
           </article>
           <article class="feature-item">
-            <span class="item-format">PhilArchive</span>
-            <h3 data-i18n="src6_t">当代哲学开放论文发现</h3>
-            <p data-i18n="src6_d">内置 PhilArchive OAI-PMH 检索适配器，方便在整理问题台账时快速补充当代研究线索。</p>
+            <h3 data-i18n="src6_t">当代哲学开放期刊论文</h3>
+            <p data-i18n="src6_d">支持检索国际哲学开放论文库（PhilArchive），整理问题脉络时顺手就能补充当代学界的最新讨论线索。</p>
           </article>
         </div>
       </div>
@@ -173,25 +167,25 @@
     <section id="features" class="section section-bordered section-subtle">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="feat_title">不止于引文核验：一套可长程累积的人文研究方法</h2>
+          <h2 class="section-title" data-i18n="feat_title">不止于防 AI 编造引文：一套经得起长程积累的研究方式</h2>
         </div>
 
         <div class="features-grid">
           <article class="feature-item">
-            <h3 data-i18n="feat1_t">从真问题出发，串联多位思想家的立场与张力</h3>
-            <p data-i18n="feat1_d">既支持按单一思想家精读，也支持以研究问题为中心建立台账，通过跨学者联合检索把不同时代的论证张力汇总在同一份文档中持续打磨。</p>
+            <h3 data-i18n="feat1_t">从真问题出发，把多位思想家放进同一份笔记</h3>
+            <p data-i18n="feat1_d">既可以专心精读某一位思想家，也可以围绕一个核心问题跨书查找，把不同时代的立场与论证张力汇总在一处持续打磨。</p>
           </article>
           <article class="feature-item">
-            <h3 data-i18n="feat2_t">多语种原典并行对照，注疏严格分层</h3>
-            <p data-i18n="feat2_d">同一标准边码可同时调出外文原典与中文译本，并将作者注、校勘注、编者注、译者注独立存放，还原纸本精校版的阅读精度。</p>
+            <h3 data-i18n="feat2_t">原典与译本并排对照，正文和注释清清楚楚</h3>
+            <p data-i18n="feat2_d">报出一个标准页码，就能同时看到外文原句、中文译本，以及独立分层的作者注、校勘注与译者注，还原精校纸本的阅读体验。</p>
           </article>
           <article class="feature-item">
-            <h3 data-i18n="feat3_t">已核实原典与待核验线索泾渭分明</h3>
-            <p data-i18n="feat3_d">草稿里凡是写成 [@work_key#anchor] 的引文都必须经本地数据库逐字比对通过；尚未入库的二手线索强制标为 [待核验: ...]，守住学术底线。</p>
+            <h3 data-i18n="feat3_t">核实过的引文与待查证的线索，用颜色严格区分</h3>
+            <p data-i18n="feat3_d">凡是写进正文里的直接引文，程序都会在本地原书里逐字核对；还没来得及核对原书的二手线索会明确标黄提醒，守住学术底线。</p>
           </article>
           <article class="feature-item">
-            <h3 data-i18n="feat4_t">离线精读网页 + 本地纯文本资产，零平台锁定</h3>
-            <p data-i18n="feat4_d">一条命令即可生成自带左侧目录与核验统计的离线 HTML 阅读页；所有底层笔记均为标准 Markdown 与 [[双链]]，随时可用 Obsidian 接管。</p>
+            <h3 data-i18n="feat4_t">双击网页安静阅读，全部资料留在你自己的硬盘里</h3>
+            <p data-i18n="feat4_d">每次更新笔记都会生成清爽的单文件网页，断网也能打开看或直接打印；底层全是朴素的纯文本，随时可用 Obsidian 等软件继续管理，零平台锁定。</p>
           </article>
         </div>
       </div>
@@ -202,7 +196,7 @@
         <div class="section-head">
           <h2 class="section-title" data-i18n="dev_title">普通研究者无需查看：手动命令行用法</h2>
           <p class="section-lead" data-i18n="dev_lead">
-            如果你已经把上方那段话发给了 AI 助手，下面这部分可以完全忽略。以下仅提供给习惯在终端中直接运行 CLI 的技术人员参考。
+            如果你已经把上方那段话发给了 AI 助手，下面这部分可以完全忽略。以下仅提供给习惯在终端中直接运行命令的技术人员参考。
           </p>
         </div>
 
@@ -259,7 +253,7 @@ uv run scholar compile plato \
     <div class="container footer-inner">
       <span data-i18n="footer_copy">© 2026 Eunofield · ScholarEngine (MIT 开源)</span>
       <div class="footer-links">
-        <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">查看台账示例</a>
+        <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">查看研究笔记示例</a>
         <a href="https://github.com/eunofield/scholar-engine/blob/main/skills/scholar-research/SKILL.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_skill">AI 使用协议 (SKILL.md)</a>
         <a href="https://github.com/eunofield/scholar-engine" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">eunofield.com</a>
