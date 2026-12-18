@@ -27,7 +27,7 @@ from scholar_engine.verify.quote_verifier import verify_draft
 
 app = typer.Typer(
     name="scholar",
-    help="ScholarEngine v2.1: Primary-source corpus engine and deterministic quote verifier.",
+    help="ScholarEngine v2.2: Primary-source corpus engine and deterministic quote verifier.",
     no_args_is_help=True,
 )
 console = Console()
@@ -164,11 +164,22 @@ def cmd_search(
     mode: str = typer.Option("fts", "--mode", help="Search mode: fts | hybrid"),
     work_key: str | None = typer.Option(None, "--work-key", help="Filter by work_key"),
     language: str | None = typer.Option(None, "--lang", help="Filter by ISO language code"),
+    category: str | None = typer.Option(
+        None,
+        "--category",
+        help="Comma-separated work categories: core_treatise,minor_work,lectures,correspondence,nachlass,secondary",
+    ),
+    core_first: bool = typer.Option(
+        True,
+        "--core-first/--no-core-first",
+        help="Boost canonical core treatises over lectures/nachlass/secondary works",
+    ),
     limit: int = typer.Option(10, "--limit", help="Maximum number of results"),
     base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
     """Search scholar corpus via FTS5 (or hybrid RRF in Milestone 3)."""
+    categories = [c.strip() for c in category.split(",") if c.strip()] if category else None
     with _open_store(scholar_id, base_dir) as store:
         hits = search_corpus(
             store,
@@ -176,6 +187,8 @@ def cmd_search(
             mode=mode,
             work_key=work_key,
             language=language,
+            categories=categories,
+            core_first=core_first,
             limit=limit,
         )
     if as_json:
@@ -225,6 +238,8 @@ def cmd_fetch(
         console.print(
             f"\n[bold cyan]== {ed['work_key']} | {ed['edition_id']} ({ed['language']}, {ed['edition_tier']}) ==[/bold cyan]"
         )
+        if ed.get("citations"):
+            console.print(f"Cite: {escape(ed['citations']['short'])}")
         if ed["locator_uri"]:
             console.print(f"Locator: {ed['locator_uri']}")
         for p in ed["passages"]:
@@ -331,19 +346,34 @@ def cmd_cross_search(
     query: str = typer.Argument(..., help="Search query across multiple scholar corpora"),
     scholars: str | None = typer.Option(None, "--scholars", help="Comma-separated scholar IDs (default: all)"),
     mode: str = typer.Option("fts", "--mode", help="Search mode: fts | hybrid"),
+    work_key: str | None = typer.Option(None, "--work-key", help="Optional work_key scope filter"),
     language: str | None = typer.Option(None, "--lang", help="Optional ISO language filter"),
+    category: str | None = typer.Option(
+        None,
+        "--category",
+        help="Comma-separated work categories: core_treatise,minor_work,lectures,correspondence,nachlass,secondary",
+    ),
+    core_first: bool = typer.Option(
+        True,
+        "--core-first/--no-core-first",
+        help="Boost canonical core treatises over lectures/nachlass/secondary works",
+    ),
     limit: int = typer.Option(15, "--limit", help="Maximum total hits"),
     base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
     """Federated search across all (or selected) scholar databases for problem-driven research."""
     scholar_list = [s.strip() for s in scholars.split(",") if s.strip()] if scholars else None
+    categories = [c.strip() for c in category.split(",") if c.strip()] if category else None
     result = search_across_scholars(
         query,
         base_dir=base_dir,
         scholars=scholar_list,
         mode=mode,
+        work_key=work_key,
         language=language,
+        categories=categories,
+        core_first=core_first,
         total_limit=limit,
     )
     if as_json:
@@ -400,11 +430,22 @@ def cmd_topic_verify(
 def cmd_render(
     md_path: Path = typer.Argument(..., help="Path to Markdown ledger or draft"),
     out: Path | None = typer.Option(None, "--out", "-o", help="Optional output .html path"),
+    base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
+    embed_sources: bool = typer.Option(
+        True,
+        "--embed-sources/--no-embed-sources",
+        help="Embed parallel primary texts and 4-layer notes for interactive verification drawer",
+    ),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
     """Render a Markdown ledger or draft into an offline, editorial HTML reading page."""
     try:
-        result = render_markdown_to_html(md_path, output_path=out)
+        result = render_markdown_to_html(
+            md_path,
+            output_path=out,
+            base_dir=base_dir,
+            embed_sources=embed_sources,
+        )
     except FileNotFoundError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)
@@ -413,7 +454,8 @@ def cmd_render(
         return
     console.print(f"[bold green]Rendered HTML[/bold green]: {result['output_path']}")
     console.print(
-        f"Verified anchors: {result['verified_anchor_badges']} | "
+        f"Verified anchors: {result['verified_anchor_badges']} "
+        f"(embedded drawer: {result['embedded_source_count']}) | "
         f"Pending leads: {result['pending_lead_badges']}"
     )
 

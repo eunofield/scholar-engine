@@ -1,4 +1,4 @@
-# ScholarEngine (v2.1)
+# ScholarEngine (v2.2)
 
 开源、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
 
@@ -46,14 +46,14 @@ uv run scholar qa plato
 | `scholar ingest` | 多适配器入库 + 零成本 ToC JSON | `uv run scholar ingest plato --work-key plato:euthyphro` |
 | `scholar qa` | 入库质检门禁与 `qa_report.md` | `uv run scholar qa plato` |
 | `scholar toc` | 查看著作层级目录树 | `uv run scholar toc plato --depth 2` |
-| `scholar search` | FTS5 / Hybrid RRF 检索 | `uv run scholar search plato "οσιον" --mode fts` |
-| `scholar fetch` | 跨版本平行原文 + 分级注释 + 深链 | `uv run scholar fetch plato --work-key plato:euthyphro --anchor 5d --all-editions --window 1` |
+| `scholar search` | FTS5 / Hybrid RRF 检索（支持 `--category` 与正典优先） | `uv run scholar search plato "οσιον" --mode fts --category core_treatise` |
+| `scholar fetch` | 跨版本平行原文 + 分级注释 + 标准引文 + 深链 | `uv run scholar fetch plato --work-key plato:euthyphro --anchor 5d --all-editions --window 1` |
 | `scholar verify` | 确定性引文与锚点核验 | `uv run scholar verify plato draft.md` |
 | `scholar compile` | 先过 `verify` 再沉淀入 `vault/` | `uv run scholar compile plato --topic euthyphro-dilemma --from draft.md` |
 | `scholar topic-init` | 创建问题驱动研究账本 (`vault/topics/`) | `uv run scholar topic-init what-is-causality -q "什么是因果关系？"` |
-| `scholar cross-search` | 跨学者联合检索 | `uv run scholar cross-search "实体" --mode fts` |
+| `scholar cross-search` | 跨学者联合检索（支持 `--work-key` 与 `--category`） | `uv run scholar cross-search "Kausalität" --category core_treatise` |
 | `scholar topic-verify` | 跨学者双轨核验（引证 + `[待核验]` 线索） | `uv run scholar topic-verify vault/topics/what-is-causality/ledger.md` |
-| `scholar render` | 渲染单文件离线 HTML 学术精读页 | `uv run scholar render vault/topics/what-is-causality/ledger.md` |
+| `scholar render` | 渲染含四层原文核验抽屉的单文件离线 HTML | `uv run scholar render vault/topics/what-is-causality/ledger.md` |
 
 ## Zotero 7 本地联动配置指南
 

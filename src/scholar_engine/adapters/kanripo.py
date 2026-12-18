@@ -87,6 +87,8 @@ class KanripoAdapter(BaseAdapter):
             source_type="kanripo",
             source_uri=source.repo or str(krp_path),
             zotero_item_key=source.zotero_item_key,
+            work_category=source.effective_work_category,
+            work_priority=source.effective_work_priority,
         )
 
         toc_nodes: list[TocNodeRecord] = []

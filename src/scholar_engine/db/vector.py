@@ -142,6 +142,7 @@ def search_vectors(
     model_name: str = DEFAULT_EMBED_MODEL,
     work_key: str | None = None,
     language: str | None = None,
+    categories: list[str] | None = None,
     limit: int = 10,
 ) -> list[dict[str, Any]]:
     """Run cosine-similarity vector retrieval over passage_vectors."""
@@ -161,6 +162,8 @@ def search_vectors(
             w.edition_id,
             w.edition_tier,
             w.language,
+            w.work_category,
+            w.work_priority,
             p.canonical_anchor,
             p.local_locator,
             p.page_num,
@@ -182,6 +185,10 @@ def search_vectors(
     if language:
         sql += " AND w.language = ?"
         params.append(language)
+    if categories:
+        cat_ph = ",".join("?" for _ in categories)
+        sql += f" AND w.work_category IN ({cat_ph})"
+        params.extend(categories)
 
     scored: list[tuple[float, dict[str, Any]]] = []
     for row in store.conn.execute(sql, params).fetchall():
@@ -194,6 +201,8 @@ def search_vectors(
             "edition_id": row["edition_id"],
             "edition_tier": row["edition_tier"],
             "language": row["language"],
+            "work_category": row["work_category"],
+            "work_priority": row["work_priority"],
             "canonical_anchor": row["canonical_anchor"],
             "local_locator": row["local_locator"],
             "page_num": row["page_num"],

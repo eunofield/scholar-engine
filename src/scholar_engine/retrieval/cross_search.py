@@ -28,7 +28,10 @@ def search_across_scholars(
     base_dir: Path | None = None,
     scholars: list[str] | None = None,
     mode: str = "fts",
+    work_key: str | None = None,
     language: str | None = None,
+    categories: list[str] | None = None,
+    core_first: bool = True,
     limit_per_scholar: int = 5,
     total_limit: int = 20,
 ) -> dict[str, Any]:
@@ -49,7 +52,10 @@ def search_across_scholars(
                 store,
                 query,
                 mode=mode,
+                work_key=work_key,
                 language=language,
+                categories=categories,
+                core_first=core_first,
                 limit=limit_per_scholar,
             )
             for h in hits:
@@ -57,10 +63,11 @@ def search_across_scholars(
                 all_hits.append(h)
 
     # Sort FTS hits by BM25 rank (lower is better in SQLite FTS5) or RRF score descending
-    def _sort_key(item: dict[str, Any]) -> tuple[int, float, str]:
+    def _sort_key(item: dict[str, Any]) -> tuple[int, float, int, str]:
+        prio_tie = -int(item.get("work_priority") or 100) if core_first else 0
         if "rrf_score" in item:
-            return (0, -float(item["rrf_score"]), str(item["passage_id"]))
-        return (1, float(item.get("rank", 0.0)), str(item["passage_id"]))
+            return (0, -float(item["rrf_score"]), prio_tie, str(item["passage_id"]))
+        return (1, float(item.get("rank", 0.0)), prio_tie, str(item["passage_id"]))
 
     all_hits.sort(key=_sort_key)
     return {

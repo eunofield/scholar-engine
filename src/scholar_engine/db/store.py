@@ -29,6 +29,8 @@ class WorkRecord:
     source_type: str
     source_uri: str | None = None
     zotero_item_key: str | None = None
+    work_category: str = "core_treatise"
+    work_priority: int = 100
 
 
 @dataclass(slots=True)
@@ -85,7 +87,23 @@ class CorpusStore:
     def init_schema(self) -> None:
         ddl = SCHEMA_PATH.read_text(encoding="utf-8")
         self.conn.executescript(ddl)
+        self._migrate_schema()
         self.conn.commit()
+
+    def _migrate_schema(self) -> None:
+        """Apply lossless additive migrations for pre-v2.2 SQLite databases."""
+        cols = {
+            row["name"]
+            for row in self.conn.execute("PRAGMA table_info(works)").fetchall()
+        }
+        if "work_category" not in cols:
+            self.conn.execute(
+                "ALTER TABLE works ADD COLUMN work_category TEXT NOT NULL DEFAULT 'core_treatise'"
+            )
+        if "work_priority" not in cols:
+            self.conn.execute(
+                "ALTER TABLE works ADD COLUMN work_priority INTEGER NOT NULL DEFAULT 100"
+            )
 
     def close(self) -> None:
         self.conn.close()
@@ -119,8 +137,9 @@ class CorpusStore:
                 INSERT INTO works (
                     work_id, scholar_id, work_key, title_orig, title_zh,
                     edition_id, edition_tier, language, citation_scheme,
-                    source_type, source_uri, zotero_item_key
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    source_type, source_uri, zotero_item_key,
+                    work_category, work_priority
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     work.work_id,
@@ -135,6 +154,8 @@ class CorpusStore:
                     work.source_type,
                     work.source_uri,
                     work.zotero_item_key,
+                    work.work_category,
+                    int(work.work_priority),
                 ),
             )
 
@@ -352,6 +373,8 @@ class CorpusStore:
         *,
         work_key: str | None = None,
         language: str | None = None,
+        categories: list[str] | None = None,
+        core_first: bool = True,
         limit: int = 10,
     ) -> list[dict[str, Any]]:
         """Dual-column FTS5 search over text_raw and language-normalized text_norm."""
@@ -385,6 +408,11 @@ class CorpusStore:
                 w.edition_id,
                 w.edition_tier,
                 w.language,
+                w.citation_scheme,
+                w.title_orig,
+                w.title_zh,
+                w.work_category,
+                w.work_priority,
                 p.canonical_anchor,
                 p.local_locator,
                 p.page_num,
@@ -407,12 +435,38 @@ class CorpusStore:
         if language:
             sql += " AND w.language = ?"
             params.append(language)
+        if categories:
+            cat_ph = ",".join("?" for _ in categories)
+            sql += f" AND w.work_category IN ({cat_ph})"
+            params.extend(categories)
+
+        fetch_limit = max(limit * 3, 30) if core_first else limit
         sql += " ORDER BY rank LIMIT ?"
-        params.append(limit)
+        params.append(fetch_limit)
         try:
-            return [dict(r) for r in self.conn.execute(sql, params).fetchall()]
+            rows = [dict(r) for r in self.conn.execute(sql, params).fetchall()]
         except sqlite3.OperationalError:
             return []
+
+        if not core_first:
+            return rows[:limit]
+
+        for row in rows:
+            raw_rank = float(row.get("rank", 0.0))
+            prio = int(row.get("work_priority") or 100)
+            row["raw_rank"] = raw_rank
+            weight = 0.85 + 0.30 * (prio / 100.0)
+            adj = raw_rank * weight if raw_rank < 0 else raw_rank - 0.001 * prio
+            row["rank"] = round(adj, 6)
+
+        rows.sort(
+            key=lambda r: (
+                float(r.get("rank", 0.0)),
+                -int(r.get("work_priority") or 100),
+                str(r.get("passage_id") or ""),
+            )
+        )
+        return rows[:limit]
 
     def fetch_anchor_passages(
         self,
@@ -439,6 +493,9 @@ class CorpusStore:
                 w.work_id,
                 w.edition_tier,
                 w.language,
+                w.citation_scheme,
+                w.work_category,
+                w.work_priority,
                 w.title_orig,
                 w.title_zh,
                 p.seq_num
@@ -509,6 +566,9 @@ class CorpusStore:
                     "edition_id": ed_id,
                     "edition_tier": ed_matches[0]["edition_tier"],
                     "language": ed_matches[0]["language"],
+                    "citation_scheme": ed_matches[0]["citation_scheme"],
+                    "work_category": ed_matches[0]["work_category"],
+                    "work_priority": ed_matches[0]["work_priority"],
                     "title_orig": ed_matches[0]["title_orig"],
                     "title_zh": ed_matches[0]["title_zh"],
                     "matched_anchor": ed_matches[0]["canonical_anchor"],

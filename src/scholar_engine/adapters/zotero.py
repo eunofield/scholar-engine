@@ -130,6 +130,8 @@ class ZoteroAdapter(BaseAdapter):
             source_type="zotero",
             source_uri=source_uri,
             zotero_item_key=source.zotero_item_key,
+            work_category=source.effective_work_category,
+            work_priority=source.effective_work_priority,
         )
 
         toc_nodes: list[TocNodeRecord] = []

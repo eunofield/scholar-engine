@@ -13,6 +13,7 @@
       --muted: #485B53;
       --border: rgba(19, 32, 27, 0.11);
       --accent: #1F5C48;
+      --accent-soft: #E5F2EC;
       --pending-bg: #FEF5E7;
       --pending-fg: #92400E;
       --pending-bd: #F3D19E;
@@ -35,6 +36,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
       line-height: 1.78;
       font-size: var(--text-body);
+      overflow-x: clip;
     }
     .layout {
       max-width: 1200px;
@@ -80,6 +82,8 @@
       padding: 40px 48px;
       box-shadow: 0 4px 20px rgba(19, 32, 27, 0.03);
       min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .meta-bar {
       display: flex;
@@ -96,6 +100,12 @@
     .meta-info {
       line-height: 1.5;
     }
+    .drawer-hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.8125rem;
+      color: var(--accent);
+    }
     .meta-stat {
       display: flex;
       gap: 8px;
@@ -103,7 +113,7 @@
     }
     h1 {
       font-family: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
-      font-size: clamp(1.65rem, 2.8vw, 2rem);
+      font-size: clamp(1.55rem, 2.8vw, 2rem);
       line-height: 1.3;
       letter-spacing: -0.02em;
       margin: 0 0 22px;
@@ -143,7 +153,7 @@
     }
     table {
       width: 100%;
-      min-width: 680px;
+      min-width: 620px;
       border-collapse: collapse;
       margin: 0;
       font-size: var(--text-sm);
@@ -190,6 +200,8 @@
       line-height: 1.5;
       border: 1px solid transparent;
       vertical-align: baseline;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .badge-pending {
       background: var(--pending-bg);
@@ -201,6 +213,16 @@
       color: var(--cite-fg);
       border-color: var(--cite-bd);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    button.badge-cite.is-interactive {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    button.badge-cite.is-interactive:hover {
+      background: #D8EDE3;
+      border-color: var(--accent);
+      transform: translateY(-1px);
     }
     .badge-wiki {
       background: var(--wiki-bg);
@@ -215,14 +237,291 @@
       font-size: var(--text-sm);
       color: var(--muted);
     }
+
+    /* Slide-over Primary Source Verification Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 32, 27, 0.35);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 1100;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+    }
+    .source-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(540px, 94vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(19, 32, 27, 0.15);
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .source-drawer.is-open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .drawer-title {
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .drawer-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .drawer-anchor-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--cite-bg);
+      color: var(--cite-fg);
+      border: 1px solid var(--cite-bd);
+    }
+    .drawer-locator {
+      font-size: 0.8125rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .drawer-locator:hover {
+      text-decoration: underline;
+    }
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+    .drawer-cite-bar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .drawer-tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .cite-tab, .layer-tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .cite-tab.is-active, .layer-tab.is-active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .drawer-copy-btn {
+      border: 1px solid var(--cite-bd);
+      background: var(--cite-bg);
+      color: var(--cite-fg);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .drawer-cite-preview {
+      font-size: 0.84rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .drawer-layer-bar {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .drawer-layer-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ed-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .ed-head {
+      padding: 10px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ed-title-wrap {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.9rem;
+    }
+    .ed-orig-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .ed-pill {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .ed-passages {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ed-passage {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+    .ed-passage.is-match {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      color: var(--ink);
+    }
+    .ed-passage.is-ctx {
+      color: var(--muted);
+      background: #FAFCFB;
+      font-size: 0.86rem;
+    }
+    .ed-anchor {
+      display: inline-block;
+      margin-right: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--cite-bd);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+    .ed-notes {
+      border-top: 1px dashed var(--border);
+      padding: 10px 14px 12px;
+      background: #FCFDFC;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ed-notes-empty {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .ed-note-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+    .layer-pill {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+    .layer-pill.layer-authorial { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+    .layer-pill.layer-apparatus { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    .layer-pill.layer-editorial { background: #F3F4F6; color: #374151; border-color: #D1D5DB; }
+    .layer-pill.layer-translator { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+
     @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; padding: 18px 14px 48px; gap: 20px; }
+      .layout { grid-template-columns: 1fr; padding: 16px 12px 48px; gap: 18px; }
       .sidebar { position: static; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; }
-      .article { padding: 24px 20px; }
+      .article { padding: 22px 16px; }
+      table { min-width: 520px; }
+    }
+    @media (max-width: 640px) {
+      .source-drawer {
+        top: auto;
+        bottom: 0;
+        width: 100vw;
+        height: 86dvh;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+      }
+      .source-drawer.is-open {
+        transform: translateY(0);
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .toc-link { transition: none; }
+      .toc-link, .source-drawer, .drawer-backdrop { transition: none; }
     }
   </style>
 </head>
@@ -238,10 +537,13 @@
     </aside>
     <main class="article">
       <div class="meta-bar">
-        <div class="meta-info">ScholarEngine 精读页 · 状态：active · 关联学者：aristotle、hume、kant、lewis、woodward</div>
+        <div class="meta-info">
+          ScholarEngine 精读页 · 状态：active · 关联学者：aristotle、hume、kant、lewis、woodward
+          <span class="drawer-hint">点击绿色引文胶囊可展开四层原文对照抽屉</span>
+        </div>
         <div class="meta-stat">
-          <span class="badge badge-cite">已核实锚点：0</span>
-          <span class="badge badge-pending">待核验线索：7</span>
+          <span class="badge badge-cite">已核实锚点：3</span>
+          <span class="badge badge-pending">待核验线索：4</span>
         </div>
       </div>
       <h1 id="sec-1">研究问题：什么是因果关系 / 如何理解因果关系？</h1>
@@ -255,14 +557,14 @@
 </ul>
 <h2 id="sec-3">2. 跨思想家与核心流派立场对照</h2>
 <blockquote>
-<p>注：当前尚未在本地入库下列原典文本，所有经典出处均标注为“待核验”线索，待对应底本入库后再替换为机器核验锚点。</p>
+<p>注：亚里士多德、休谟、康德三条公版原典锚点已附本地四层原典对照证据（可点击绿色引文胶囊展开右侧核验抽屉并复制标准引文）；其余现当代条目仍标注为 <code>[待核验: ...]</code> 线索，体现双轨核验纪律。</p>
 </blockquote>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>思想家 / 流派</th>
 <th>核心立场</th>
-<th>关键论证与待核实原典线索</th>
+<th>关键论证与原典引证 / 待核实线索</th>
 <th>核心难题 / 张力</th>
 </tr>
 </thead>
@@ -270,19 +572,19 @@
 <tr>
 <td><strong>亚里士多德</strong>（四因说）</td>
 <td>因果即对“为何如此”（τὸ διὰ τί）的四种解释性根源：质料因、形式因、动力因、目的因。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：亚里士多德《物理学》第二卷第3章 194b16–195b30；《形而上学》第五卷第2章 1013a24–1014a25</span></td>
+<td><button type="button" class="badge badge-cite is-interactive" data-cite-ref="aristotle:phys#194b23" title="已核实原典锚点 aristotle:phys#194b23 · 点击查看四层原文对照">Aristotle, Phys. 194b23 ↗</button>（《物理学》第二卷第3章 194b16–195b30）</td>
 <td>四因把“构成/结构解释”与现代意义上的“历时动力因果”并置，现代哲学通常只把动力因视作狭义因果。</td>
 </tr>
 <tr>
 <td><strong>休谟</strong>（规则论）</td>
 <td>经验中并无“必然联系”的印象，因果可分析为：时空邻接、时间先后、恒常联结（或反事实雏形）。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：休谟《人性论》第一卷第三部分第2、14节；《人类理智研究》第七节第2部分</span></td>
+<td><button type="button" class="badge badge-cite is-interactive" data-cite-ref="hume:ehu#7.2" title="已核实原典锚点 hume:ehu#7.2 · 点击查看四层原文对照">Hume, EHU 7.2 ↗</button>（《人类理智研究》第七节第2部分）</td>
 <td>难以区分“真因果”与“规律性虚假相关”（如气压计下降与风暴、昼夜交替），也难以说明只发生一次的个别因果事件。</td>
 </tr>
 <tr>
 <td><strong>康德</strong>（先验范畴）</td>
 <td>因果性不是从经验归纳出的习惯，而是使客观时间序列得以可能的纯粹知性范畴（“一切变化都按照原因和结果的联结律发生”）。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：康德《纯粹理性批判》第二类比 A189/B232–A211/B256</span></td>
+<td><button type="button" class="badge badge-cite is-interactive" data-cite-ref="kant:krv#B232" title="已核实原典锚点 kant:krv#B232 · 点击查看四层原文对照">Kant, KrV B232 ↗</button>（《纯粹理性批判》第二类比 A189/B232–A211/B256）</td>
 <td>回答了经验中因果律的先验有效性，但将因果限定于现象界，在面对现代非决定论（如量子统计情形）时也需要重新加以说明。</td>
 </tr>
 <tr>
@@ -315,10 +617,11 @@
 <ul>
 <li class="task-item"><span class="chk">☐</span> <strong>张力 A（差额制造 vs. 物理生产）</strong>：反事实/干预主义能解释“未浇水导致花死”，却在先占反例上吃力；物理过程论能顺应直觉地处理先占反例，却解释不了“不作为”。</li>
 <li class="task-item"><span class="chk">☐</span> <strong>张力 B（因果 vs. 非因果决定）</strong>：例如分子平均动能与温度之间的微观构成、自然属性对道德属性的随附，以及集合成员对集合的本体依赖——这些关系同样会表现出反事实协变，却不属于时间先后上的因果作用。如何给出清晰的划界标准？</li>
-<li class="task-item"><span class="chk">☐</span> <strong>优先可补齐的开源原典（无需本地 PDF）</strong>：
+<li class="task-item done"><span class="chk">☑</span> <strong>优先可补齐的开源原典（无需本地 PDF）</strong>：
 <ul>
-<li class="task-item"><span class="chk">☐</span> Perseus 开源古希腊语 TEI-XML：亚里士多德《物理学》194b、《形而上学》1013a</li>
-<li class="task-item"><span class="chk">☐</span> DTA 开源德语 TEI-XML：康德《纯粹理性批判》第二类比 A189/B232</li>
+<li class="task-item done"><span class="chk">☑</span> Perseus / Bekker 公版古希腊语底本：亚里士多德《物理学》194b23</li>
+<li class="task-item done"><span class="chk">☑</span> 公版英文原典：休谟《人类理智研究》第七节第2部分</li>
+<li class="task-item done"><span class="chk">☑</span> 1787 年公版德文原典：康德《纯粹理性批判》第二类比 B232</li>
 <li class="task-item"><span class="chk">☐</span> PhilArchive OAI-PMH 开放论文：检索 <code>causation</code>, <code>counterfactual</code>, <code>interventionism</code>, <code>grounding</code></li>
 </ul>
 </li>
@@ -345,9 +648,330 @@
 </ul>
 
       <div class="footer-note">
-        源文件：<code>vault/topics/what-is-causality/ledger.md</code> · 由 ScholarEngine v2.1 本地离线渲染（改稿请编辑原 Markdown 底稿）。
+        源文件：<code>vault/topics/what-is-causality/ledger.md</code> · 由 ScholarEngine v2.2 本地离线渲染（改稿请编辑原 Markdown 底稿）。
       </div>
     </main>
   </div>
+
+  <div id="source-drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="source-drawer" class="source-drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title" class="drawer-title">原典对照</h2>
+        <div class="drawer-sub-row">
+          <span id="drawer-subtitle" class="drawer-anchor-pill"></span>
+          <a id="drawer-locator" class="drawer-locator" href="#" target="_blank" rel="noopener noreferrer" hidden>跳转定位 ↗</a>
+        </div>
+      </div>
+      <button id="drawer-close" type="button" class="drawer-close" aria-label="关闭原典对照抽屉">✕</button>
+    </div>
+
+    <div class="drawer-cite-bar">
+      <div class="drawer-tab-row">
+        <div class="tab-group" role="group" aria-label="引文格式">
+          <button type="button" class="cite-tab is-active" data-cite-style="short" aria-pressed="true">古典短注</button>
+          <button type="button" class="cite-tab" data-cite-style="chicago" aria-pressed="false">Chicago</button>
+          <button type="button" class="cite-tab" data-cite-style="gbt7714" aria-pressed="false">GB/T 7714</button>
+        </div>
+        <button id="drawer-copy-cite" type="button" class="drawer-copy-btn">复制引文</button>
+      </div>
+      <div id="drawer-cite-text" class="drawer-cite-preview"></div>
+    </div>
+
+    <div class="drawer-layer-bar" role="group" aria-label="四层注释筛选">
+      <span class="drawer-layer-label">四层注疏：</span>
+      <button type="button" class="layer-tab is-active" data-layer="all" aria-pressed="true">全部</button>
+      <button type="button" class="layer-tab" data-layer="authorial" aria-pressed="false">作者原注</button>
+      <button type="button" class="layer-tab" data-layer="apparatus" aria-pressed="false">校勘异文</button>
+      <button type="button" class="layer-tab" data-layer="editorial" aria-pressed="false">编者注</button>
+      <button type="button" class="layer-tab" data-layer="translator" aria-pressed="false">译者注</button>
+    </div>
+
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script id="scholar-sources-data" type="application/json">{"aristotle:phys#194b23": {"scholar_id": "aristotle", "work_key": "aristotle:phys", "anchor": "194b23", "editions": [{"edition_id": "bekker-grc", "edition_tier": "critical_open", "language": "grc", "citation_scheme": "bekker", "title_orig": "Φυσικὴ ἀκρόασις (Physica)", "title_zh": "物理学（Bekker 希腊原典）", "matched_anchor": "194b23", "passages": [{"canonical_anchor": "194b17", "text_raw": "ἐπεὶ δὲ τὸ εἰδέναι καὶ τὸ ἐπίστασθαι συμβαίνει περὶ πάσας τὰς μεθόδους, ὧν εἰσὶν ἀρχαὶ ἢ αἴτια ἢ στοιχεῖα, ἐκ τοῦ ταῦτα γνωρίζειν...", "is_match": false}, {"canonical_anchor": "194b23", "text_raw": "ἕνα μὲν οὖν τρόπον αἴτιον λέγεται τὸ ἐξ οὗ γίγνεταί τι ἐνυπάρχοντος, οἷον ὁ χαλκὸς τοῦ ἀνδριάντος καὶ ὁ ἄργυρος τῆς φιάλης καὶ τὰ τούτων γένη.", "is_match": true}, {"canonical_anchor": "194b26", "text_raw": "ἄλλον δὲ τὸ εἶδος καὶ τὸ παράδειγμα, τοῦτο δ’ ἐστὶν ὁ λόγος ὁ τοῦ τί ἦν εἶναι καὶ τὰ τούτου γένη...", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "app. 194b23", "canonical_anchor": "194b23", "text_raw": "Bekker 1831 版：ἐνυπάρχοντος（内在于生成物之中）为四因首义“质料因”之关键界定，与后续 194b29 动力因（ὅθεν ἡ ἀρχὴ τῆς μεταβολῆς）严格区分。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "194b23", "text_raw": "公版底本依据 Perseus / Bekker 标准页码分节对齐。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "bekker", "title_orig": "Physica", "title_zh": "物理学（中译对照参考）", "matched_anchor": "194b23", "passages": [{"canonical_anchor": "194b23", "text_raw": "在一种意义上，“原因”指事物由之生成并内在于其中的东西，例如青铜是雕像的原因，白银是圣杯的原因，以及它们各自的属。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "194b23", "text_raw": "αἴτιον 兼含现代汉语“原因”与“解释性根源/理由”；此处为示例直译，研究引用应核对希腊原词及权威中译本。"}]}}], "ref": "aristotle:phys#194b23", "citations": {"short": "Aristotle, Phys. 194b23", "chicago": "Aristotle, Φυσικὴ ἀκρόασις (Physica) (bekker-grc), 194b23.", "gbt7714": "亚里士多德. 物理学（Bekker 希腊原典）[M]. (bekker-grc): 194b23."}}, "hume:ehu#7.2": {"scholar_id": "hume", "work_key": "hume:ehu", "anchor": "7.2", "editions": [{"edition_id": "1777-en", "edition_tier": "critical_open", "language": "en", "citation_scheme": "section", "title_orig": "An Enquiry concerning Human Understanding", "title_zh": "人类理智研究（1777 年公版英文原典）", "matched_anchor": "7.2", "passages": [{"canonical_anchor": "7.2 (§59)", "text_raw": "When one particular species of event has always, in all instances, been conjoined with another, we make no longer any scruple of foretelling one upon the appearance of the other... We then call the one object, Cause; the other, Effect.", "is_match": true}, {"canonical_anchor": "7.2 (§60)", "text_raw": "We may define a cause to be an object, followed by another, and where all the objects similar to the first are followed by objects similar to the second. Or in other words where, if the first object had not been, the second never had existed.", "is_match": false}], "notes": {"authorial": [{"note_marker": "Hume n.", "canonical_anchor": "7.2", "text_raw": "休谟在第 7 节第 2 部分并列给出了因果的“规则性定义”（constant conjunction）与“反事实定义”（if the first object had not been...），成为现代规则论与反事实理论共同的历史起点。"}], "apparatus": [], "editorial": [{"note_marker": "ed.", "canonical_anchor": "7.2", "text_raw": "摘自 1777 年定本（公有领域）。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "section", "title_orig": "An Enquiry concerning Human Understanding", "title_zh": "人类理智研究（中译对照参考）", "matched_anchor": "7.2", "passages": [{"canonical_anchor": "7.2 (§59)", "text_raw": "当某一特定种类的事件总是在所有事例中都与另一种事件相联结时，我们就不再犹豫，在其中一个出现时预言另一个……此时我们称前一对象为“原因”，称另一对象为“结果”。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "7.2", "text_raw": "conjoined（联结/伴随）在休谟文本中严格区分于“必然联系（necessary connexion）”；§60 后半句即著名的反事实雏形表述。"}]}}], "ref": "hume:ehu#7.2", "citations": {"short": "Hume, EHU 7.2", "chicago": "David Hume, An Enquiry concerning Human Understanding (1777-en), 7.2.", "gbt7714": "休谟. 人类理智研究（1777 年公版英文原典）[M]. (1777-en): 7.2."}}, "kant:krv#B232": {"scholar_id": "kant", "work_key": "kant:krv", "anchor": "B232", "editions": [{"edition_id": "1787-de", "edition_tier": "critical_open", "language": "de", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（1787 年 B 版德文原典）", "matched_anchor": "B232", "passages": [{"canonical_anchor": "B232", "text_raw": "Grundsatz der Zeitfolge nach dem Gesetze der Kausalität. Alle Veränderungen geschehen nach dem Gesetze der Verknüpfung der Ursache und Wirkung.", "is_match": true}, {"canonical_anchor": "B233", "text_raw": "Ich nehme wahr, daß Erscheinungen auf einander folgen, d.i. daß ein Zustand der Dinge zu einer Zeit ist, dessen Gegenteil im vorigen Zustande war.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "A189 异文", "canonical_anchor": "B232", "text_raw": "1781 年 A 版（A189）第二类比原命题为：“Alles, was geschieht (anhebt zu sein), setzt etwas voraus, worauf es nach einer Regel folgt.”（一切发生着的东西都预设某种东西，它按规则继之而来。）"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "B232", "text_raw": "据 1787 年第二版（B 版）与 Akademie-Ausgabe Bd. III 公版文本对齐。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（中译对照参考）", "matched_anchor": "B232", "passages": [{"canonical_anchor": "B232", "text_raw": "按因果律的时间相继原理：一切变化都按照原因和结果的联结律发生。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "B232", "text_raw": "Veränderung（变化）在康德术语中专指同一实体状态之更替；B232 的客观时间顺序论证（船顺流而下 vs 房屋知觉序列）亦见 B237–B238。"}]}}], "ref": "kant:krv#B232", "citations": {"short": "Kant, KrV B232", "chicago": "Immanuel Kant, Kritik der reinen Vernunft (1787-de), B232.", "gbt7714": "康德. 纯粹理性批判（1787 年 B 版德文原典）[M]. (1787-de): B232."}}}</script>
+  <script>
+(function () {
+  const dataEl = document.getElementById("scholar-sources-data");
+  if (!dataEl) return;
+  let sources = {};
+  try {
+    sources = JSON.parse(dataEl.textContent || "{}");
+  } catch (_) {
+    return;
+  }
+
+  const backdrop = document.getElementById("source-drawer-backdrop");
+  const drawer = document.getElementById("source-drawer");
+  const titleEl = document.getElementById("drawer-title");
+  const subEl = document.getElementById("drawer-subtitle");
+  const locatorEl = document.getElementById("drawer-locator");
+  const citeTextEl = document.getElementById("drawer-cite-text");
+  const copyBtn = document.getElementById("drawer-copy-cite");
+  const bodyEl = document.getElementById("drawer-body");
+  const closeBtn = document.getElementById("drawer-close");
+  const citeTabs = document.querySelectorAll(".cite-tab");
+  const layerTabs = document.querySelectorAll(".layer-tab");
+
+  if (!drawer || !backdrop || !bodyEl) return;
+
+  const LAYER_LABELS = {
+    authorial: "作者原注",
+    apparatus: "校勘异文",
+    editorial: "编者注",
+    translator: "译者注",
+  };
+  const TIER_LABELS = {
+    critical_open: "权威批判版",
+    private_authoritative: "本地权威版",
+    public_domain_fallback: "公版底本",
+    secondary_literature: "二阶文献",
+  };
+
+  let activeEntry = null;
+  let activeCiteStyle = "short";
+  let activeLayer = "all";
+  let lastTrigger = null;
+
+  function renderCiteBox() {
+    if (!activeEntry || !citeTextEl) return;
+    const cites = activeEntry.citations || {};
+    citeTextEl.textContent = cites[activeCiteStyle] || cites.short || activeEntry.ref || "";
+    citeTabs.forEach((btn) => {
+      const active = btn.getAttribute("data-cite-style") === activeCiteStyle;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function renderDrawerBody() {
+    if (!activeEntry) return;
+    bodyEl.replaceChildren();
+
+    const editions = Array.isArray(activeEntry.editions) ? activeEntry.editions : [];
+    if (editions.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "drawer-empty";
+      empty.textContent = "暂无可展示的平行底本段落。";
+      bodyEl.appendChild(empty);
+      return;
+    }
+
+    editions.forEach((ed) => {
+      const card = document.createElement("section");
+      card.className = "ed-card";
+
+      const head = document.createElement("div");
+      head.className = "ed-head";
+
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "ed-title-wrap";
+      const edTitle = document.createElement("strong");
+      edTitle.textContent = ed.title_zh || ed.title_orig || ed.edition_id || "Primary Edition";
+      nameWrap.appendChild(edTitle);
+      if (ed.title_orig && ed.title_zh && ed.title_orig !== ed.title_zh) {
+        const origSub = document.createElement("span");
+        origSub.className = "ed-orig-sub";
+        origSub.textContent = ed.title_orig;
+        nameWrap.appendChild(origSub);
+      }
+
+      const badges = document.createElement("div");
+      badges.className = "ed-badges";
+      const metaPill = document.createElement("span");
+      metaPill.className = "ed-pill";
+      const tierLabel = TIER_LABELS[ed.edition_tier] || ed.edition_tier || "";
+      metaPill.textContent = [ed.edition_id, ed.language, tierLabel].filter(Boolean).join(" · ");
+      badges.appendChild(metaPill);
+
+      head.appendChild(nameWrap);
+      head.appendChild(badges);
+      card.appendChild(head);
+
+      const passages = Array.isArray(ed.passages) ? ed.passages : [];
+      const pList = document.createElement("div");
+      pList.className = "ed-passages";
+      passages.forEach((p) => {
+        const pWrap = document.createElement("div");
+        pWrap.className = "ed-passage" + (p.is_match ? " is-match" : " is-ctx");
+        if (p.canonical_anchor) {
+          const ancSpan = document.createElement("span");
+          ancSpan.className = "ed-anchor";
+          ancSpan.textContent = p.canonical_anchor;
+          pWrap.appendChild(ancSpan);
+        }
+        const txtSpan = document.createElement("span");
+        txtSpan.className = "ed-text";
+        txtSpan.textContent = p.text_raw || "";
+        pWrap.appendChild(txtSpan);
+        pList.appendChild(pWrap);
+      });
+      card.appendChild(pList);
+
+      const notes = ed.notes || {};
+      const layersToShow = activeLayer === "all"
+        ? ["authorial", "apparatus", "editorial", "translator"]
+        : [activeLayer];
+
+      const collected = [];
+      layersToShow.forEach((layer) => {
+        const arr = Array.isArray(notes[layer]) ? notes[layer] : [];
+        arr.forEach((nt) => collected.push({ layer, nt }));
+      });
+
+      const notesWrap = document.createElement("div");
+      notesWrap.className = "ed-notes";
+      if (collected.length === 0) {
+        const noneEl = document.createElement("div");
+        noneEl.className = "ed-notes-empty";
+        noneEl.textContent = activeLayer === "all"
+          ? "本版该锚点无分层附注。"
+          : `本版该锚点无「${LAYER_LABELS[activeLayer] || activeLayer}」。`;
+        notesWrap.appendChild(noneEl);
+      } else {
+        collected.forEach(({ layer, nt }) => {
+          const row = document.createElement("div");
+          row.className = `ed-note-row layer-${layer}`;
+
+          const pill = document.createElement("span");
+          pill.className = `layer-pill layer-${layer}`;
+          pill.textContent = LAYER_LABELS[layer] || layer;
+          row.appendChild(pill);
+
+          const body = document.createElement("span");
+          body.className = "ed-note-text";
+          const marker = nt.note_marker ? `(${nt.note_marker}) ` : "";
+          body.textContent = marker + (nt.text_raw || "");
+          row.appendChild(body);
+          notesWrap.appendChild(row);
+        });
+      }
+      card.appendChild(notesWrap);
+      bodyEl.appendChild(card);
+    });
+  }
+
+  function openDrawer(ref, trigger) {
+    const entry = sources[ref];
+    if (!entry) return;
+    activeEntry = entry;
+    lastTrigger = trigger || null;
+
+    const firstEd = (entry.editions && entry.editions[0]) || {};
+    if (titleEl) {
+      titleEl.textContent = firstEd.title_zh || firstEd.title_orig || entry.work_key || ref;
+    }
+    if (subEl) {
+      subEl.textContent = `${entry.work_key}#${entry.anchor}`;
+    }
+    if (locatorEl) {
+      const loc = firstEd.locator_uri;
+      if (loc && (loc.startsWith("zotero://") || loc.startsWith("https://") || loc.startsWith("http://"))) {
+        locatorEl.href = loc;
+        locatorEl.hidden = false;
+      } else {
+        locatorEl.hidden = true;
+      }
+    }
+
+    layerTabs.forEach((btn) => {
+      const isActive = btn.getAttribute("data-layer") === activeLayer;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    renderCiteBox();
+    renderDrawerBody();
+
+    backdrop.hidden = false;
+    drawer.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      backdrop.classList.add("is-open");
+      drawer.classList.add("is-open");
+    });
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove("is-open");
+    backdrop.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+    setTimeout(() => {
+      if (!drawer.classList.contains("is-open")) backdrop.hidden = true;
+    }, 220);
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus();
+    }
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-cite-ref]") : null;
+    if (btn) {
+      openDrawer(btn.getAttribute("data-cite-ref"), btn);
+    }
+  });
+
+  citeTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCiteStyle = btn.getAttribute("data-cite-style") || "short";
+      renderCiteBox();
+    });
+  });
+
+  layerTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeLayer = btn.getAttribute("data-layer") || "all";
+      layerTabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      renderDrawerBody();
+    });
+  });
+
+  if (copyBtn && citeTextEl) {
+    copyBtn.addEventListener("click", () => {
+      const txt = citeTextEl.textContent || "";
+      const done = () => {
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "已复制 ✓";
+        setTimeout(() => {
+          copyBtn.textContent = prev;
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+      } else {
+        fallbackCopy(txt, done);
+      }
+    });
+  }
+
+  function fallbackCopy(txt, done) {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      done();
+    } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && drawer.classList.contains("is-open")) {
+      closeDrawer();
+    }
+  });
+})();
+</script>
 </body>
 </html>

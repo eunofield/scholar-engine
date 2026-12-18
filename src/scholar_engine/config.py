@@ -18,6 +18,24 @@ EditionTier = Literal[
 
 NoteLayer = Literal["authorial", "apparatus", "editorial", "translator"]
 
+WorkCategory = Literal[
+    "core_treatise",
+    "minor_work",
+    "lectures",
+    "correspondence",
+    "nachlass",
+    "secondary",
+]
+
+DEFAULT_CATEGORY_PRIORITY: dict[str, int] = {
+    "core_treatise": 100,
+    "minor_work": 80,
+    "lectures": 60,
+    "correspondence": 50,
+    "nachlass": 40,
+    "secondary": 20,
+}
+
 
 class DisplayName(BaseModel):
     zh: str = ""
@@ -97,6 +115,10 @@ class SourceConfig(BaseModel):
     default_note_layer: NoteLayer = "editorial"
     margin_anchor_regex: str | None = None
 
+    # Work canonical hierarchy & retrieval priority
+    work_category: WorkCategory | None = None
+    work_priority: int | None = None
+
     # Adapter-specific options
     tei_options: TeiOptions = Field(default_factory=TeiOptions)
     mineru_postproc: MineruPostprocConfig | None = None
@@ -104,6 +126,20 @@ class SourceConfig(BaseModel):
     @property
     def work_id(self) -> str:
         return f"{self.work_key}:{self.edition_id}"
+
+    @property
+    def effective_work_category(self) -> str:
+        if self.work_category is not None:
+            return self.work_category
+        if self.edition_tier == "secondary_literature":
+            return "secondary"
+        return "core_treatise"
+
+    @property
+    def effective_work_priority(self) -> int:
+        if self.work_priority is not None:
+            return max(1, min(100, int(self.work_priority)))
+        return DEFAULT_CATEGORY_PRIORITY.get(self.effective_work_category, 100)
 
     @property
     def effective_margin_anchor_regex(self) -> str | None:
@@ -115,7 +151,7 @@ class SourceConfig(BaseModel):
 class ScholarManifest(BaseModel):
     model_config = ConfigDict(extra="allow")
 
-    schema_version: str = "2.1"
+    schema_version: str = "2.2"
     scholar_id: str
     display_name: DisplayName
     primary_languages: list[str] = Field(default_factory=list)

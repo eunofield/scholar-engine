@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS works (
     source_type TEXT NOT NULL,         -- "tei_xml", "kanripo", "mineru_pdf", "zotero", "markdown"
     source_uri TEXT,                   -- Git URL / 本地相对路径
     zotero_item_key TEXT,              -- 若关联 Zotero，存 8 位 itemKey 用于生成 zotero:// 深链
+    work_category TEXT NOT NULL DEFAULT 'core_treatise',
+    work_priority INTEGER NOT NULL DEFAULT 100,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 

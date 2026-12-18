@@ -101,6 +101,8 @@ def parse_mineru_content_list(
         source_type="mineru_pdf",
         source_uri=source_uri or source.local_path,
         zotero_item_key=source.zotero_item_key,
+        work_category=source.effective_work_category,
+        work_priority=source.effective_work_priority,
     )
 
     toc_nodes: list[TocNodeRecord] = []

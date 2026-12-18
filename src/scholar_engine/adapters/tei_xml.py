@@ -131,6 +131,8 @@ class TeiXmlAdapter(BaseAdapter):
             source_type="tei_xml",
             source_uri=source.repo or str(xml_path),
             zotero_item_key=source.zotero_item_key,
+            work_category=source.effective_work_category,
+            work_priority=source.effective_work_priority,
         )
 
         # Detect DTS citeStructure metadata if present
