@@ -1,0 +1,242 @@
+# ==============================================================================
+# ScholarEngine v2.1 - Scholar Manifest (Kant / 康德)
+# 路径: scholars/kant/manifest.yaml
+# ==============================================================================
+
+schema_version: "2.1"
+scholar_id: "kant"
+
+display_name:
+  zh: "康德"
+  orig: "Immanuel Kant"
+  en: "Immanuel Kant"
+
+primary_languages: ["de"]
+secondary_languages: ["en", "zh"]
+
+# 《纯粹理性批判》使用 A/B 边码（krv_ab）；其余著作在各 source 级别覆写为 aa（科学院版全集）
+citation_scheme: "krv_ab"
+citation_config:
+  strip_whitespace: true
+  lowercase: true
+  fallback_section_granularity: false
+
+indexing:
+  fts_strip_diacritics: ["de"]
+  zh_opencc_profile: "t2s"
+  qa_thresholds:
+    min_anchor_coverage: 0.85
+    max_empty_passage_ratio: 0.02
+    sample_spot_check: 15
+
+# ==============================================================================
+# 康德核心术语表（供多语种检索扩展与邓晓芒/李秋零/蓝公武译名校准）
+# ==============================================================================
+term_glossary:
+  - orig: "Vernunft"
+    translit: "Vernunft"
+    en: ["reason"]
+    zh: ["理性"]
+
+  - orig: "Verstand"
+    translit: "Verstand"
+    en: ["understanding"]
+    zh: ["知性", "悟性"]
+    note: "邓晓芒/李秋零多译为‘知性’，蓝公武等旧译多作‘悟性’。"
+
+  - orig: "Anschauung"
+    translit: "Anschauung"
+    en: ["intuition"]
+    zh: ["直观"]
+
+  - orig: "Erscheinung"
+    translit: "Erscheinung"
+    en: ["appearance", "phenomenon"]
+    zh: ["现象", "显象"]
+    note: "需区分 Erscheinung（现象/显象）与 Phänomenon（现象界对象）及 Schein（幻相）。"
+
+  - orig: "Ding an sich"
+    variants: ["Dinge an sich selbst"]
+    translit: "Ding an sich"
+    en: ["thing in itself"]
+    zh: ["自在之物", "物自体", "物自身"]
+
+  - orig: "transzendental"
+    translit: "transzendental"
+    en: ["transcendental"]
+    zh: ["先验", "先验的"]
+    note: "切勿与 transzendent（超验的）混同。"
+
+  - orig: "a priori"
+    translit: "a priori"
+    en: ["a priori"]
+    zh: ["先天", "先天的", "先验"]
+    note: "蓝公武旧译常将 a priori 与 transzendental 混译为‘先验’，现代通译严格区分：a priori=先天，transzendental=先验。"
+
+  - orig: "Kategorie"
+    variants: ["Kategorien", "reine Verstandesbegriffe"]
+    translit: "Kategorie"
+    en: ["category", "pure concepts of the understanding"]
+    zh: ["范畴", "纯粹知性概念"]
+
+  - orig: "Einbildungskraft"
+    translit: "Einbildungskraft"
+    en: ["imagination"]
+    zh: ["想象力"]
+
+  - orig: "Apperzeption"
+    variants: ["transzendentale Apperzeption"]
+    translit: "Apperzeption"
+    en: ["apperception", "transcendental apperception"]
+    zh: ["统觉", "先验统觉"]
+
+  - orig: "Kausalität"
+    variants: ["Ursache", "Wirkung"]
+    translit: "Kausalitaet"
+    en: ["causality", "cause and effect"]
+    zh: ["因果性", "因果关系", "原因"]
+
+  - orig: "Urteilskraft"
+    translit: "Urteilskraft"
+    en: ["power of judgment", "judgment"]
+    zh: ["判断力"]
+
+  - orig: "Autonomie"
+    translit: "Autonomie"
+    en: ["autonomy"]
+    zh: ["自律"]
+
+  - orig: "kategorischer Imperativ"
+    translit: "kategorischer Imperativ"
+    en: ["categorical imperative"]
+    zh: ["定言命令", "绝对律令", "定言律令"]
+
+# ==============================================================================
+# 数据源清单（同 work_key 自动进入跨版本平行对照表 anchor_map）
+# ==============================================================================
+sources:
+  # ----------------------------------------------------------------------------
+  # 1. 《纯粹理性批判》 (Kritik der reinen Vernunft, A/B 边码)
+  # ----------------------------------------------------------------------------
+  - work_key: "kant:krv"
+    title_orig: "Kritik der reinen Vernunft"
+    title_zh: "纯粹理性批判（德语底本）"
+    edition_id: "dta-de"
+    edition_tier: "critical_open"
+    language: "de"
+    citation_scheme: "krv_ab"
+    adapter: "tei_xml"
+    local_path: "raw_drop/kant_krv_de.xml"
+    default_note_layer: "authorial"
+
+  - work_key: "kant:krv"
+    title_orig: "Kritik der reinen Vernunft"
+    title_zh: "纯粹理性批判（邓晓芒译、杨祖陶校）"
+    edition_id: "dengxiaomang-zh"
+    edition_tier: "private_authoritative"
+    language: "zh"
+    citation_scheme: "krv_ab"
+    adapter: "mineru_pdf"
+    local_path: "raw_drop/kant_krv_deng_zh.pdf"
+    zotero_item_key: null
+    default_note_layer: "translator"
+    mineru_postproc:
+      model_source: "modelscope"
+      backend: "pipeline"
+      margin_anchor_regex: '(?<![A-Za-z0-9])([AB]\s*\d{1,3}(?:\s*/\s*[AB]\s*\d{1,3})?)(?![A-Za-z0-9])'
+      footnote_marker_regex: '^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|\d{1,3}[、.\s])'
+      merge_cross_page_footnotes: true
+
+  - work_key: "kant:krv"
+    title_orig: "Kritik der reinen Vernunft"
+    title_zh: "纯粹理性批判（李秋零译）"
+    edition_id: "liqiuling-zh"
+    edition_tier: "private_authoritative"
+    language: "zh"
+    citation_scheme: "krv_ab"
+    adapter: "mineru_pdf"
+    local_path: "raw_drop/kant_krv_li_zh.pdf"
+    zotero_item_key: null
+    default_note_layer: "translator"
+    mineru_postproc:
+      model_source: "modelscope"
+      backend: "pipeline"
+      margin_anchor_regex: '(?<![A-Za-z0-9])([AB]\s*\d{1,3}(?:\s*/\s*[AB]\s*\d{1,3})?)(?![A-Za-z0-9])'
+      footnote_marker_regex: '^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|\d{1,3}[、.\s])'
+      merge_cross_page_footnotes: true
+
+  # ----------------------------------------------------------------------------
+  # 2. 《道德形而上学奠基》 (Grundlegung zur Metaphysik der Sitten, AA IV 385–463)
+  # ----------------------------------------------------------------------------
+  - work_key: "kant:gms"
+    title_orig: "Grundlegung zur Metaphysik der Sitten"
+    title_zh: "道德形而上学奠基（中译本）"
+    edition_id: "zh-local"
+    edition_tier: "private_authoritative"
+    language: "zh"
+    citation_scheme: "aa"
+    adapter: "mineru_pdf"
+    local_path: "raw_drop/kant_gms_zh.pdf"
+    zotero_item_key: null
+    default_note_layer: "translator"
+    mineru_postproc:
+      model_source: "modelscope"
+      backend: "pipeline"
+      margin_anchor_regex: '(?:AA\s*)?(IV\s*[:：.,]?\s*(?:38[5-9]|39\d|4[0-5]\d|46[0-3]))'
+      footnote_marker_regex: '^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|\d{1,3}[、.\s])'
+      merge_cross_page_footnotes: true
+
+  # ----------------------------------------------------------------------------
+  # 3. 《实践理性批判》 (Kritik der praktischen Vernunft, AA V 1–163)
+  # ----------------------------------------------------------------------------
+  - work_key: "kant:kpv"
+    title_orig: "Kritik der praktischen Vernunft"
+    title_zh: "实践理性批判（中译本）"
+    edition_id: "zh-local"
+    edition_tier: "private_authoritative"
+    language: "zh"
+    citation_scheme: "aa"
+    adapter: "mineru_pdf"
+    local_path: "raw_drop/kant_kpv_zh.pdf"
+    zotero_item_key: null
+    default_note_layer: "translator"
+    mineru_postproc:
+      model_source: "modelscope"
+      backend: "pipeline"
+      margin_anchor_regex: '(?:AA\s*)?(V\s*[:：.,]?\s*(?:[1-9]|[1-9]\d|1[0-5]\d|16[0-3]))'
+      footnote_marker_regex: '^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|\d{1,3}[、.\s])'
+      merge_cross_page_footnotes: true
+
+  # ----------------------------------------------------------------------------
+  # 4. 《判断力批判》 (Kritik der Urteilskraft, AA V 165–485)
+  # ----------------------------------------------------------------------------
+  - work_key: "kant:ku"
+    title_orig: "Kritik der Urteilskraft"
+    title_zh: "判断力批判（中译本）"
+    edition_id: "zh-local"
+    edition_tier: "private_authoritative"
+    language: "zh"
+    citation_scheme: "aa"
+    adapter: "mineru_pdf"
+    local_path: "raw_drop/kant_ku_zh.pdf"
+    zotero_item_key: null
+    default_note_layer: "translator"
+    mineru_postproc:
+      model_source: "modelscope"
+      backend: "pipeline"
+      margin_anchor_regex: '(?:AA\s*)?(V\s*[:：.,]?\s*(?:16[5-9]|1[7-9]\d|[23]\d{2}|4[0-7]\d|48[0-5]))'
+      footnote_marker_regex: '^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|\d{1,3}[、.\s])'
+      merge_cross_page_footnotes: true
+
+  # ----------------------------------------------------------------------------
+  # 5. 二阶研究文献（本地 Zotero 集合，不污染原典锚点）
+  # ----------------------------------------------------------------------------
+  - work_key: "kant:secondary_zotero"
+    title_orig: "Kant Secondary Literature"
+    title_zh: "康德二阶研究论文集"
+    edition_id: "zotero-collection"
+    edition_tier: "secondary_literature"
+    language: "en"
+    adapter: "zotero"
+    zotero_collection_name: "Kant - Secondary"
+    default_note_layer: "authorial"

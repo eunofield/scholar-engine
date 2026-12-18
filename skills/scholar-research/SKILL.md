@@ -1,0 +1,51 @@
+---
+name: scholar-research
+description: Primary-source philological research, scholar corpus onboarding, parallel edition lookup, and deterministic quote verification via ScholarEngine CLI.
+---
+
+# ScholarEngine Research & Onboarding Skill
+
+Use the `scholar` CLI (with `--json` for structured reads) for all corpus operations. Keep context minimal; read `references/` only when needed.
+
+## Mode A: Scholar Onboarding (`配置学者 X`)
+
+1. Run `uv run scholar init {scholar_id} --json` to probe `registry/sources.yaml` (Tier 1/2) and local Zotero 7.
+2. Present the tiered edition inventory to the user:
+   - **Tier A (`critical_open`)**: Auto-ingested from Git TEI-XML / KRP.
+   - **Tier B (`private_authoritative`)**: Ask user to place copyrighted editions / modern translations in `scholars/{scholar_id}/raw_drop/` and configure `manifest.yaml`.
+3. Run `uv run scholar ingest {scholar_id}` and `uv run scholar qa {scholar_id}`.
+4. Report `qa_report.md` metrics (passage count, anchor coverage, footnote count by layer, missing editions). Declare the scholar workspace ready only after QA passes (or the user explicitly approves warnings).
+- Detailed steps: read `references/onboarding-sop.md`.
+
+## Mode B: Primary-Source Research & Verification
+
+1. **Check compounding notes first**: Search `vault/` for existing verified notes on the topic before re-querying raw sources.
+2. **Multilingual query expansion**: Read `scholars/{scholar_id}/manifest.yaml` (`term_glossary`) and search using both original-language terms and Chinese/English equivalents via:
+   - `uv run scholar toc {scholar_id} --work-key {work_key} --depth 2`
+   - `uv run scholar search {scholar_id} "{query}" --mode fts --json` (or `--mode hybrid` if vectors are indexed)
+3. **Gather evidence before synthesizing (PaperQA discipline)**:
+   - Call `uv run scholar fetch {scholar_id} --work-key {work_key} --anchor {anchor} --all-editions --window 1 --json` to inspect full parallel passages and layered notes.
+   - Evaluate supporting passages and counter-evidence before drafting.
+4. **Strict four-layer separation**: In your answer, explicitly distinguish:
+   - 【原典正文】 (`passages.text_raw`)
+   - 【作者原注】 (`notes.note_layer == "authorial"`)
+   - 【编者/校勘/译者注】 (`apparatus` / `editorial` / `translator`) — never attribute translator or apparatus notes to the author.
+   - 【综合阐释】 (your own synthesis)
+5. **Mandatory deterministic verification gate**:
+   - Mark all direct quotes inline as `「直接引文」[@work_key#canonical_anchor]`.
+   - Write the draft to a temporary file and run `uv run scholar verify {scholar_id} {tmp_draft.md}`.
+   - If any item returns `FAIL`, re-fetch the primary text and fix the draft until exit code is `0`. Never deliver unverified quotes.
+6. **Compound into Wiki**: When appropriate, ask the user whether to run `uv run scholar compile {scholar_id} --topic {slug} --from {tmp_draft.md}` to persist the verified note into `vault/`.
+- Detailed steps & citation schemes: read `references/research-sop.md` and `references/citation-schemes.md`.
+
+## Mode C: Problem-Driven Cross-Scholar Research (`以问题为线索`)
+
+1. Initialize a Question Ledger under `vault/topics/{topic_slug}/ledger.md`:
+   - `uv run scholar topic-init {topic_slug} --question "{核心研究问题}"`
+2. Run federated search across all ingested scholar databases:
+   - `uv run scholar cross-search "{query}" --mode fts --json`
+3. Draft across multiple thinkers, tagging verified primary quotes as `「原文」[@work_key#anchor]` and unverified secondary leads/hypotheses explicitly as `[待核验: 具体线索]`.
+4. Run dual-track verification before delivery:
+   - `uv run scholar topic-verify {draft.md}` (routes every `[@work_key#anchor]` to its scholar DB and separately audits all `[待核验: ...]` leads).
+5. Render an offline academic HTML reading page on demand:
+   - `uv run scholar render vault/topics/{topic_slug}/ledger.md` (generates a single-file `.html` with ToC sidebar and verified/pending badges).

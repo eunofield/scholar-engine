@@ -1,0 +1,28 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# External corpus Git clone cache
+.cache/
+
+# ScholarEngine private copyrighted raw inputs & generated local DBs
+scholars/*/raw_drop/*
+!scholars/*/raw_drop/.gitkeep
+scholars/*/parsed/*
+!scholars/*/parsed/.gitkeep
+scholars/*/*.db
+scholars/*/*.db-wal
+scholars/*/*.db-shm
+
+# Generated offline HTML reader views (regenerable via `scholar render`)
+vault/**/*.html
+
+# OS
+.DS_Store

@@ -1,0 +1,79 @@
+# ScholarEngine v2.1 Open Corpus Registry (Tiered)
+# Tier 1: Direct Git authoritative corpora (no brittle web scrapers)
+# Tier 2: Compliant API / rate-limited discovery sources
+# Tier 3: Controlled local private ingestion (raw_drop / Zotero)
+
+tiers:
+  tier_1_git_open:
+    - id: perseus-greek
+      name: "Perseus Digital Library - Canonical Greek Literature"
+      repo: "https://github.com/PerseusDL/canonical-greekLit.git"
+      format: "tei_xml"
+      languages: ["grc", "en"]
+      edition_tier: "critical_open"
+      license: "CC-BY-SA-4.0"
+      scholars: ["plato", "aristotle", "homer", "sophocles", "thucydides"]
+
+    - id: perseus-latin
+      name: "Perseus Digital Library - Canonical Latin Literature"
+      repo: "https://github.com/PerseusDL/canonical-latinLit.git"
+      format: "tei_xml"
+      languages: ["la", "en"]
+      edition_tier: "critical_open"
+      license: "CC-BY-SA-4.0"
+      scholars: ["cicero", "seneca", "lucretius", "augustine"]
+
+    - id: first1k-greek
+      name: "Open Greek and Latin - First1KGreek"
+      repo: "https://github.com/OpenGreekAndLatin/First1KGreek.git"
+      format: "tei_xml"
+      languages: ["grc"]
+      edition_tier: "critical_open"
+      license: "CC-BY-SA-4.0"
+      scholars: ["plotinus", "proclus", "sextius_empiricus", "alexander_aphrodisias"]
+
+    - id: kanripo
+      name: "Kanseki Repository (漢籍リポジトリ / KRP)"
+      repo_template: "https://github.com/kanripo/{krp_id}.git"
+      format: "kanripo"
+      languages: ["lzh", "zh"]
+      edition_tier: "critical_open"
+      license: "CC-BY-SA-4.0"
+      scholars: ["confucius", "mencius", "zhuangzi", "laozi", "zhuxi"]
+
+    - id: dta-german
+      name: "Deutsches Textarchiv (DTA)"
+      repo: "https://github.com/deutschestextarchiv"
+      format: "tei_xml"
+      languages: ["de"]
+      edition_tier: "critical_open"
+      license: "CC-BY-SA-4.0"
+      scholars: ["kant", "hegel", "fichte", "schelling"]
+
+  tier_2_api_discovery:
+    - id: philarchive-oai
+      name: "PhilArchive OAI-PMH"
+      endpoint: "https://philarchive.org/oai.pl"
+      format: "oai_pmh"
+      edition_tier: "secondary_literature"
+      rate_limit_rps: 0.5
+
+    - id: sep-index
+      name: "Stanford Encyclopedia of Philosophy (Metadata & Bibliography)"
+      endpoint: "https://plato.stanford.edu"
+      format: "web_discovery"
+      edition_tier: "secondary_literature"
+      rate_limit_rps: 0.25
+
+  tier_3_local_private:
+    - id: local-raw-drop
+      name: "Local Private Copyrighted Editions (PDF / Markdown)"
+      adapters: ["mineru_pdf", "markdown_raw"]
+      edition_tier: "private_authoritative"
+      note: "Modern critical editions (GA, GW, Hua) and authoritative modern translations."
+
+    - id: local-zotero
+      name: "Local Zotero 7 Library"
+      endpoint: "http://127.0.0.1:23119/api/"
+      adapter: "zotero"
+      edition_tier: "secondary_literature"

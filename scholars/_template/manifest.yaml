@@ -1,0 +1,19 @@
+schema_version: "2.1"
+scholar_id: "example_scholar"
+
+display_name:
+  zh: "示例学者"
+  orig: "Example Scholar"
+  en: "Example Scholar"
+
+primary_languages: ["en"]
+secondary_languages: ["zh"]
+citation_scheme: "author-year-page"
+
+term_glossary:
+  - orig: "concept"
+    translit: "concept"
+    en: ["concept"]
+    zh: ["概念"]
+
+sources: []

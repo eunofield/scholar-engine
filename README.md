@@ -1,0 +1,77 @@
+# ScholarEngine (v2.1)
+
+开源、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
+
+采用 **「核心 CLI + 轻量 SKILL.md」** 交互范式，统一将开源权威典籍（Perseus TEI-XML、汉籍リポジトリ KRP 等）与本地私有 PDF / Zotero 书库归一化到同一套 SQLite 中间表示层（Canonical Corpus IR），实现跨版本平行对照、四层注释严格隔离、确定性引文核验，以及 Obsidian 兼容的复利笔记沉淀。
+
+## 快速开始
+
+需要 Python 3.11+ 与 `uv`（优先适配 macOS Apple Silicon，兼容 Linux）：
+
+```bash
+# 1. 安装核心依赖与开发测试工具
+uv sync --extra dev
+
+# 2. 运行全部单元测试
+uv run pytest -v
+
+# 3. 查看 CLI 帮助
+uv run scholar --help
+```
+
+### 可选依赖组
+
+- **本地 PDF 解析（MinerU）**：`uv sync --extra pdf`
+- **本地跨语种语义检索（sqlite-vec + fastembed）**：`uv sync --extra vec`
+
+## 配置新学者示例
+
+```bash
+# 1. 初始化工作区并自动探测 Tier 1 开源语料与本地 Zotero 7
+uv run scholar init plato
+
+# 2. 参考 scholars/_template/plato_sample.yaml 完善 scholars/plato/manifest.yaml
+#    如有版权中译本或批判版 PDF，放入 scholars/plato/raw_drop/
+
+# 3. 执行入库（可选 --with-vec 构建本地向量索引）与 QA 质量门禁
+uv run scholar ingest plato
+uv run scholar qa plato
+```
+
+## 日常研读与引文核验 CLI
+
+| 命令 | 作用 | 示例 |
+| --- | --- | --- |
+| `scholar init` | 初始化工作区与源探测 | `uv run scholar init plato --json` |
+| `scholar ingest` | 多适配器入库 + 零成本 ToC JSON | `uv run scholar ingest plato --work-key plato:euthyphro` |
+| `scholar qa` | 入库质检门禁与 `qa_report.md` | `uv run scholar qa plato` |
+| `scholar toc` | 查看著作层级目录树 | `uv run scholar toc plato --depth 2` |
+| `scholar search` | FTS5 / Hybrid RRF 检索 | `uv run scholar search plato "οσιον" --mode fts` |
+| `scholar fetch` | 跨版本平行原文 + 分级注释 + 深链 | `uv run scholar fetch plato --work-key plato:euthyphro --anchor 5d --all-editions --window 1` |
+| `scholar verify` | 确定性引文与锚点核验 | `uv run scholar verify plato draft.md` |
+| `scholar compile` | 先过 `verify` 再沉淀入 `vault/` | `uv run scholar compile plato --topic euthyphro-dilemma --from draft.md` |
+| `scholar topic-init` | 创建问题驱动研究账本 (`vault/topics/`) | `uv run scholar topic-init what-is-causality -q "什么是因果关系？"` |
+| `scholar cross-search` | 跨学者联合检索 | `uv run scholar cross-search "实体" --mode fts` |
+| `scholar topic-verify` | 跨学者双轨核验（引证 + `[待核验]` 线索） | `uv run scholar topic-verify vault/topics/what-is-causality/ledger.md` |
+| `scholar render` | 渲染单文件离线 HTML 学术精读页 | `uv run scholar render vault/topics/what-is-causality/ledger.md` |
+
+## Zotero 7 本地联动配置指南
+
+1. 在 Zotero 7 中开启本地 API（`Settings → Advanced → Allow other applications on this computer to communicate with Zotero`），默认监听本机端口 `23119`。
+2. 在 `manifest.yaml` 的 PDF 源条目中填入 8 位 `zotero_item_key`，入库后 `scholar fetch` 会自动生成精确到页码的 `zotero://open-pdf/library/items/{itemKey}?page={page}` 深链。
+3. 二阶研究文献可在 `manifest.yaml` 中配置 `adapter: "zotero"` 与 `zotero_collection_name`，与原典锚点严格隔离。
+
+## MinerU 国内镜像（ModelScope）配置说明
+
+在 `manifest.yaml` 的 `mineru_postproc.model_source` 中默认配置了 `modelscope`；也可在终端显式设置环境变量以加速模型权重拉取：
+
+```bash
+export MINERU_MODEL_SOURCE=modelscope
+uv run scholar ingest plato
+```
+
+所有 MinerU 解析产物（`*_content_list.json`）会自动缓存在 `scholars/{scholar_id}/parsed/` 下，后续调整边码正则或脚注规则时无需重复跑 OCR。
+
+## Agent 集成
+
+终端代码 Agent 请从根目录 `AGENTS.md` 入口启动，按需加载 `skills/scholar-research/SKILL.md` 及 `references/` 下的三份 SOP。
