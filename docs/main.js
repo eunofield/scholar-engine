@@ -5,38 +5,34 @@
       nav_sources: "Primary Sources",
       nav_features: "Verification & Reading",
       nav_developers: "CLI Reference",
-      hero_kicker: "Open Source · Local-First · Zero Fabricated Quotes",
-      hero_title: "Make every primary-source citation in AI-assisted humanities research verifiable.",
+      hero_title: "Make every primary-source citation in AI humanities research verifiable.",
       hero_subtitle:
-        "Store multilingual primary texts and layered commentaries in a local SQLite corpus aligned by canonical anchors (Stephanus, Bekker, Kant A/B, AA). Run cross-scholar problem ledgers, separate machine-verified quotes from pending leads, and render clean offline HTML reading pages.",
+        "A local-first primary corpus and deterministic quote verifier that aligns multilingual editions by canonical pagination and renders offline reading pages.",
       cta_demo: "Open Ledger Demo ↗",
-      cta_howto: "Start in 30 Seconds",
       preview_label: "Offline Academic Ledger · Click to browse full page",
       mock_q: "Research Question: What is Causality?",
       mock_r1: "Verified character-by-character against local primary texts via canonical anchors.",
-      mock_m1: "Parallel original + translation view · Authorial, apparatus, and translator notes separated",
+      mock_m1: "Parallel original and translation view with separated authorial and translator notes",
       mock_r2: "Kant, Critique of Pure Reason, Second Analogy A189/B232–A211/B256",
-      mock_m2: "Unindexed references stay explicitly marked as pending leads—never disguised as verified quotes",
+      mock_m2: "Unindexed references stay explicitly marked as pending leads and never pose as verified quotes",
       preview_footer_l: "Dual-track verifier · Offline HTML · Obsidian-ready",
-      preview_footer_r: "View Demo ↗",
-      howto_eyebrow: "Zero-Code Quickstart",
+      preview_footer_r: "Open Full Demo ↗",
       howto_title: "No coding required: send this message to your AI assistant",
       howto_lead:
-        "If you use an AI assistant that can read and write local files (Antigravity, Claude Code, Cursor, Codex, etc.), paste the instruction below. It will set up the workspace, enforce citation verification, and render offline reading pages for you.",
+        "If you use an AI assistant that reads and writes local files (Antigravity, Claude Code, Cursor, Codex, etc.), paste the instruction below to set up the workspace and enforce citation checks.",
       prompt_label: "Copy and send this instruction to your AI assistant",
       btn_copy: "Copy Instruction",
       btn_copy_short: "Copy",
-      prompt_hint: "Tip: You do not need to memorize any CLI flags—this gives your AI assistant the exact workflow rules.",
+      prompt_hint: "Tip: You do not need to memorize any CLI flags; this gives your AI assistant the exact workflow rules.",
       step1_num: "Step 1",
       step1_title: "Start with a question ledger",
-      step1_desc: "Break a philosophical question into sub-questions and positions; unindexed citations stay marked as pending leads.",
+      step1_desc: "Break a philosophical question into sub-questions and positions while unindexed citations stay marked as pending leads.",
       step2_num: "Step 2",
       step2_title: "Ingest primary texts on demand",
       step2_desc: "Add TEI-XML, Kanripo KRP, Zotero items, or MinerU PDFs; search across scholars and verify quotes deterministically.",
       step3_num: "Step 3",
       step3_title: "Read offline HTML, archive in Obsidian",
       step3_desc: "Open clean single-file HTML pages in your browser while keeping plain Markdown and [[wikilinks]] in your local vault.",
-      sources_eyebrow: "Primary Source Ingestion",
       sources_title: "Open humanities corpora and local PDFs in one canonical store",
       sources_lead: "Preserve canonical marginal pagination and separate authorial, apparatus, editorial, and translator notes cleanly.",
       src1_t: "Classical & European TEI-XML",
@@ -51,21 +47,15 @@
       src5_d: "Ingest your own Markdown translations or notes and align them alongside original-language editions.",
       src6_t: "PhilArchive Discovery",
       src6_d: "Built-in OAI-PMH discovery adapter to gather open-access contemporary philosophy leads.",
-      feat_eyebrow: "Verification & Reading",
       feat_title: "Strict scholarly verification built into everyday reading",
-      feat1_b: "Dual-Track Verification",
       feat1_t: "Hard separation between verified quotes and pending leads",
       feat1_d: "Every [@work_key#anchor] citation is checked deterministically against local primary texts; unindexed references remain explicitly flagged.",
-      feat2_b: "Cross-Scholar Search",
       feat2_t: "Research by philosophical problem across multiple thinkers",
       feat2_d: "Run federated cross-search across Aristotle, Hume, Kant, and more, collecting findings into a single problem ledger.",
-      feat3_b: "Offline HTML Reader",
       feat3_t: "Double-click to read in any browser, zero cloud lock-in",
       feat3_d: "Render any Markdown ledger into a self-contained editorial HTML page with sticky ToC and verification counters.",
-      feat4_b: "Obsidian Compatible",
       feat4_t: "Plain-text knowledge assets stay on your own disk",
       feat4_d: "Every note uses clean YAML frontmatter and [[wikilinks]] under vault/, ready for Obsidian whenever you want a graph view.",
-      dev_eyebrow: "Optional · Developer Reference",
       dev_title: "Manual CLI Usage (Optional)",
       dev_lead: "If you use the AI assistant prompt above, you can skip this section. Provided for developers who prefer running commands directly.",
       dev_toggle: "Show CLI examples (developers only)",
@@ -111,6 +101,15 @@
   document.querySelectorAll(".lang-option").forEach((btn) => {
     btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang")));
   });
+
+  const header = document.getElementById("site-header");
+  if (header) {
+    const onScroll = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
 
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {

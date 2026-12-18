@@ -16,6 +16,9 @@ _HEADING_HTML_RE = re.compile(r"<h([1-3])>(.*?)</h\1>", re.S)
 _PENDING_RE = re.compile(r"\[(?:待核验|TODO-VERIFY)\s*[:：]\s*([^\]]+)\]")
 _CITE_RE = re.compile(r"\[@([^\]#]+)#([^\]]+)\]")
 _WIKILINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
+_INLINE_MATH_VAR_RE = re.compile(r"(?<!\\)\$([A-Za-z][A-Za-z0-9_']*)\$")
+_RESIDUAL_BOLD_RE = re.compile(r"\*\*([^*\n<>]+?)\*\*")
+_SAFE_INLINE_TAG_RE = re.compile(r"&lt;(/?(?:em|strong|code))&gt;")
 
 
 def _split_frontmatter(md_text: str) -> tuple[dict[str, Any], str]:
@@ -31,6 +34,12 @@ def _split_frontmatter(md_text: str) -> tuple[dict[str, Any], str]:
     return meta, md_text[m.end() :]
 
 
+def _escape_preserving_inline_tags(fragment: str) -> str:
+    """Escape raw HTML while preserving safe inline formatting tags produced by Markdown."""
+    escaped = html.escape(html.unescape(fragment.strip()), quote=True)
+    return _SAFE_INLINE_TAG_RE.sub(r"<\1>", escaped)
+
+
 def _decorate_scholar_badges(rendered_html: str) -> tuple[str, int, int]:
     """Highlight [待核验: ...], [@work_key#anchor], and [[wikilink]] as escaped academic pills."""
     pending_count = 0
@@ -42,7 +51,7 @@ def _decorate_scholar_badges(rendered_html: str) -> tuple[str, int, int]:
     def _repl_pending(m: re.Match[str]) -> str:
         nonlocal pending_count
         pending_count += 1
-        note = _safe(m.group(1))
+        note = _escape_preserving_inline_tags(m.group(1))
         return f'<span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：{note}</span>'
 
     def _repl_cite(m: re.Match[str]) -> str:
@@ -60,6 +69,24 @@ def _decorate_scholar_badges(rendered_html: str) -> tuple[str, int, int]:
     out = _CITE_RE.sub(_repl_cite, out)
     out = _WIKILINK_RE.sub(_repl_wiki, out)
     return out, cite_count, pending_count
+
+
+def _polish_academic_html(body_html: str) -> str:
+    """Fix CJK-adjacent residual bold markers, format simple inline math vars, and wrap tables."""
+    # Split out <code>...</code> and <pre>...</pre> blocks so we never mutate code literals
+    parts = re.split(r"(<(?:pre|code)\b[^>]*>.*?</(?:pre|code)>)", body_html, flags=re.S)
+    polished: list[str] = []
+    for idx, chunk in enumerate(parts):
+        if idx % 2 == 1:
+            polished.append(chunk)
+            continue
+        chunk = _RESIDUAL_BOLD_RE.sub(r"<strong>\1</strong>", chunk)
+        chunk = _INLINE_MATH_VAR_RE.sub(r'<var class="math-var">\1</var>', chunk)
+        polished.append(chunk)
+    out = "".join(polished)
+    out = out.replace("<table>", '<div class="table-wrap"><table>')
+    out = out.replace("</table>", "</table></div>")
+    return out
 
 
 def _inject_heading_ids_and_toc(body_html: str) -> tuple[str, list[tuple[int, str, str]]]:
@@ -80,6 +107,21 @@ def _inject_heading_ids_and_toc(body_html: str) -> tuple[str, list[tuple[int, st
     return updated, toc
 
 
+_CJK_BOLD_RE = re.compile(r"\*\*([^*\n]+?[）”》】」])\*\*")
+
+
+def _protect_cjk_bold(md_text: str) -> str:
+    """Protect **...** spans ending in CJK closing punctuation from CommonMark mis-pairing."""
+    parts = re.split(r"(```.*?```|`[^`\n]+`)", md_text, flags=re.S)
+    out: list[str] = []
+    for idx, chunk in enumerate(parts):
+        if idx % 2 == 1:
+            out.append(chunk)
+            continue
+        out.append(_CJK_BOLD_RE.sub(r"@@SCHOLAR_STRONG_OPEN@@\1@@SCHOLAR_STRONG_CLOSE@@", chunk))
+    return "".join(out)
+
+
 def render_markdown_to_html(
     md_path: Path,
     *,
@@ -94,7 +136,9 @@ def render_markdown_to_html(
     meta, body_md = _split_frontmatter(raw)
 
     md_parser = MarkdownIt("commonmark").enable("table").enable("strikethrough")
-    body_html = md_parser.render(body_md)
+    body_html = md_parser.render(_protect_cjk_bold(body_md))
+    body_html = body_html.replace("@@SCHOLAR_STRONG_OPEN@@", "<strong>").replace("@@SCHOLAR_STRONG_CLOSE@@", "</strong>")
+    body_html = _polish_academic_html(body_html)
     body_html, cite_count, pending_count = _decorate_scholar_badges(body_html)
     body_html, toc_items = _inject_heading_ids_and_toc(body_html)
 
@@ -105,7 +149,7 @@ def render_markdown_to_html(
     body_html = body_html.replace("<li><p>[x] ", '<li class="task-item done"><p><span class="chk">☑</span> ')
 
     title = str(meta.get("question") or meta.get("topic") or src.stem)
-    scholars = meta.get("scholars") or []
+    scholars = [str(s) for s in (meta.get("scholars") or [])]
     status = str(meta.get("status") or ("verified" if meta.get("verified") else "active"))
 
     toc_html = "\n".join(
@@ -114,33 +158,38 @@ def render_markdown_to_html(
         if lvl in (2, 3)
     )
 
-    scholar_pills = "".join(
-        f'<span class="meta-pill">{html.escape(str(s))}</span>' for s in scholars
-    )
+    meta_parts = [f"ScholarEngine 精读页", f"状态：{html.escape(status)}"]
+    if scholars:
+        meta_parts.append("关联学者：" + "、".join(html.escape(s) for s in scholars))
+    meta_summary = " · ".join(meta_parts)
 
     page_html = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(title)} — ScholarEngine 精读视图</title>
+  <title>{html.escape(title)} · ScholarEngine 精读视图</title>
   <style>
     :root {{
-      --bg: #FAF8F4;
+      --bg: #F7F9F8;
       --surface: #FFFFFF;
-      --ink: #222220;
-      --muted: #66635B;
-      --border: #E7E2D8;
-      --accent: #2F5D50;
+      --surface-subtle: #EEF3F0;
+      --ink: #13201B;
+      --muted: #485B53;
+      --border: rgba(19, 32, 27, 0.11);
+      --accent: #1F5C48;
       --pending-bg: #FEF5E7;
-      --pending-fg: #9A5B13;
+      --pending-fg: #92400E;
       --pending-bd: #F3D19E;
       --cite-bg: #EAF4F0;
-      --cite-fg: #1F5B48;
+      --cite-fg: #1F5C48;
       --cite-bd: #B9DEC9;
       --wiki-bg: #EEF2FF;
       --wiki-fg: #3730A3;
       --wiki-bd: #C7D2FE;
+      --text-heading: 1.25rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
     }}
     * {{ box-sizing: border-box; }}
     html {{ scroll-behavior: smooth; }}
@@ -150,100 +199,95 @@ def render_markdown_to_html(
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
       line-height: 1.78;
-      font-size: 16px;
+      font-size: var(--text-body);
     }}
     .layout {{
-      max-width: 1220px;
+      max-width: 1200px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 36px;
+      grid-template-columns: 232px minmax(0, 1fr);
+      gap: 32px;
       padding: 36px 28px 72px;
     }}
     .sidebar {{
       position: sticky;
       top: 28px;
       align-self: start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 16px;
+      padding: 4px 0;
     }}
     .sidebar-title {{
-      font-size: 12px;
+      font-size: var(--text-sm);
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
+      color: var(--ink);
       margin: 0 0 12px;
+      padding: 0 10px;
     }}
     .toc-link {{
       display: block;
       text-decoration: none;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: var(--text-sm);
       line-height: 1.5;
-      padding: 5px 8px;
-      border-radius: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
       margin-bottom: 2px;
+      transition: background 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }}
     .toc-link:hover {{
-      background: var(--bg);
+      background: var(--surface-subtle);
       color: var(--accent);
     }}
-    .toc-l3 {{ padding-left: 18px; font-size: 13px; }}
+    .toc-l3 {{ padding-left: 20px; }}
     .article {{
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 40px 48px;
-      box-shadow: 0 4px 20px rgba(34, 34, 32, 0.03);
+      box-shadow: 0 4px 20px rgba(19, 32, 27, 0.03);
+      min-width: 0;
     }}
     .meta-bar {{
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       align-items: center;
+      justify-content: space-between;
       padding-bottom: 18px;
       margin-bottom: 24px;
       border-bottom: 1px solid var(--border);
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--muted);
     }}
-    .meta-pill {{
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 2px 10px;
-      border-radius: 999px;
-      color: var(--ink);
-      font-weight: 500;
+    .meta-info {{
+      line-height: 1.5;
     }}
     .meta-stat {{
-      margin-left: auto;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }}
     h1 {{
-      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
-      font-size: 30px;
-      line-height: 1.35;
+      font-family: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: clamp(1.65rem, 2.8vw, 2rem);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
       margin: 0 0 22px;
-      color: #161614;
+      color: var(--ink);
     }}
     h2 {{
-      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
-      font-size: 21px;
+      font-family: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: var(--text-heading);
       margin: 34px 0 14px;
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
       color: var(--accent);
     }}
     h3 {{
-      font-size: 17px;
+      font-size: var(--text-body);
+      font-weight: 700;
       margin: 24px 0 10px;
     }}
-    p {{ margin: 0 0 14px; }}
+    p {{ margin: 0 0 14px; max-width: 68ch; }}
     blockquote {{
       margin: 16px 0;
       padding: 12px 16px;
@@ -251,44 +295,63 @@ def render_markdown_to_html(
       background: var(--bg);
       color: var(--muted);
       border-radius: 0 8px 8px 0;
-      font-size: 14.5px;
+      font-size: var(--text-sm);
+    }}
+    blockquote p {{ margin: 0; max-width: none; }}
+    .table-wrap {{
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 18px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }}
     table {{
       width: 100%;
+      min-width: 680px;
       border-collapse: collapse;
-      margin: 18px 0 24px;
-      font-size: 14.5px;
+      margin: 0;
+      font-size: var(--text-sm);
       line-height: 1.65;
     }}
     th, td {{
-      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
       padding: 12px 14px;
       text-align: left;
       vertical-align: top;
     }}
+    th:last-child, td:last-child {{ border-right: 0; }}
+    tbody tr:last-child td {{ border-bottom: 0; }}
     th {{
-      background: #F4F1EA;
+      background: var(--surface-subtle);
       font-weight: 600;
-      color: #2B2A27;
+      color: var(--ink);
       white-space: nowrap;
     }}
-    tbody tr:nth-child(even) {{ background: #FCFBFA; }}
-    ul, ol {{ padding-left: 22px; margin: 10px 0 16px; }}
+    tbody tr:nth-child(even) {{ background: #FAFCFB; }}
+    ul, ol {{ padding-left: 22px; margin: 10px 0 16px; max-width: 68ch; }}
     li {{ margin-bottom: 8px; }}
     li.task-item {{ list-style: none; margin-left: -18px; }}
     .chk {{ color: var(--accent); margin-right: 6px; font-weight: 700; }}
     code {{
-      background: #F2EFE9;
+      background: var(--surface-subtle);
       padding: 2px 6px;
       border-radius: 4px;
-      font-size: 0.88em;
+      font-size: 0.9em;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }}
+    var.math-var {{
+      font-family: "Iowan Old Style", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      padding: 0 1px;
     }}
     .badge {{
       display: inline-block;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: var(--text-sm);
       line-height: 1.5;
       border: 1px solid transparent;
       vertical-align: baseline;
@@ -303,7 +366,6 @@ def render_markdown_to_html(
       color: var(--cite-fg);
       border-color: var(--cite-bd);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
     }}
     .badge-wiki {{
       background: var(--wiki-bg);
@@ -315,13 +377,17 @@ def render_markdown_to_html(
       margin-top: 36px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
-      font-size: 12.5px;
+      font-size: var(--text-sm);
       color: var(--muted);
     }}
     @media (max-width: 900px) {{
-      .layout {{ grid-template-columns: 1fr; padding: 18px 14px 48px; }}
-      .sidebar {{ position: static; }}
+      .layout {{ grid-template-columns: 1fr; padding: 18px 14px 48px; gap: 20px; }}
+      .sidebar {{ position: static; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; }}
       .article {{ padding: 24px 20px; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      html {{ scroll-behavior: auto; }}
+      .toc-link {{ transition: none; }}
     }}
   </style>
 </head>
@@ -329,13 +395,11 @@ def render_markdown_to_html(
   <div class="layout">
     <aside class="sidebar">
       <div class="sidebar-title">目录导航</div>
-      {toc_html or '<div style="font-size:13px;color:var(--muted);">（无二级标题）</div>'}
+      {toc_html or '<div style="font-size:var(--text-sm);color:var(--muted);padding:0 10px;">（无二级标题）</div>'}
     </aside>
     <main class="article">
       <div class="meta-bar">
-        <span class="meta-pill">ScholarEngine 精读页</span>
-        <span class="meta-pill">状态：{html.escape(status)}</span>
-        {scholar_pills}
+        <div class="meta-info">{meta_summary}</div>
         <div class="meta-stat">
           <span class="badge badge-cite">已核实锚点：{cite_count}</span>
           <span class="badge badge-pending">待核验线索：{pending_count}</span>
