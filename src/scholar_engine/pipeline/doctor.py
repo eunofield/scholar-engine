@@ -13,6 +13,13 @@ from typing import Any
 from scholar_engine.pipeline.onboard import _check_zotero_local_api
 
 
+def _safe_exists(path: Path) -> bool:
+    try:
+        return path.exists()
+    except OSError:
+        return False
+
+
 def _probe_obsidian(root: Path) -> tuple[bool, str | None, bool]:
     system = platform.system()
     candidates: list[Path] = []
@@ -30,7 +37,7 @@ def _probe_obsidian(root: Path) -> tuple[bool, str | None, bool]:
 
     found_path: str | None = None
     for cand in candidates:
-        if cand.exists():
+        if _safe_exists(cand):
             found_path = str(cand)
             break
     if found_path is None:
@@ -60,7 +67,7 @@ def _probe_zotero() -> tuple[bool, str | None, bool]:
 
     found_path: str | None = None
     for cand in candidates:
-        if cand.exists():
+        if _safe_exists(cand):
             found_path = str(cand)
             break
     if found_path is None:
@@ -125,7 +132,7 @@ def run_doctor(base_dir: Path | None = None) -> dict[str, Any]:
             "installed": obs_installed,
             "vault_initialized": vault_init,
             "ready": obs_installed and vault_init,
-            "install_cmd": "brew install --cask obsidian" if platform.system() == "Darwin" else None,
+            "install_cmd": "brew install --cask obsidian" if platform.system() == "Darwin" else ("winget install Obsidian.Obsidian" if platform.system() == "Windows" else None),
             "download_url": "https://obsidian.md/download",
             "summary_zh": "免费本地双链知识图谱笔记软件，可直接把 vault/ 作为知识库打开做跨专题长期沉淀（不装也可直接阅读 scholar render 生成的离线网页）。",
             "summary_en": "Free local Markdown & wikilink knowledge base that opens vault/ directly for long-term cross-topic synthesis (optional—offline HTML from scholar render works standalone).",
@@ -158,7 +165,7 @@ def run_doctor(base_dir: Path | None = None) -> dict[str, Any]:
             "installed": zot_installed,
             "local_api_ready": zot_api_ready,
             "ready": zot_api_ready,
-            "install_cmd": "brew install --cask zotero" if platform.system() == "Darwin" else None,
+            "install_cmd": "brew install --cask zotero" if platform.system() == "Darwin" else ("winget install DigitalScholar.Zotero" if platform.system() == "Windows" else None),
             "download_url": "https://www.zotero.org/download/",
             "summary_zh": "免费开源文献管理软件；开启本地接口后可由 AI 自动识别书目，并在离线抽屉中一键跳回 PDF 原文页码（不用 Zotero 也可直接把 PDF 放入 raw_drop/）。",
             "summary_en": "Free open-source reference manager; enables AI auto-discovery of item keys and 1-click PDF page jumps from the HTML drawer (optional—raw_drop/ works standalone).",
