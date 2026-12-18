@@ -83,6 +83,20 @@ def test_citation_formatter_variants_and_fetch(tmp_path: Path) -> None:
     assert mozi_cites["short"] == "《墨子·经上》A1"
     assert mozi_cites["gbt7714"] == "墨子. 墨子·经上[M]. (krp-lzh): A1."
 
+    russell_cites = format_citations(
+        "russell",
+        "russell:cause1913",
+        "p.1",
+        title_orig="On the Notion of Cause",
+        title_zh="论原因概念",
+        edition_id="PAS 13 (1912–13)",
+        citation_scheme="journal",
+        language="en",
+    )
+    assert russell_cites["short"] == "Russell, On the Notion of Cause (1912–13) p.1"
+    assert russell_cites["chicago"] == 'Bertrand Russell, "On the Notion of Cause" (PAS 13 (1912–13)), p.1.'
+    assert russell_cites["gbt7714"] == "伯特兰·罗素. 论原因概念[J]. (PAS 13 (1912–13)): p.1."
+
     # Verify fetch_parallel attaches citations
     scholar_dir = tmp_path / "scholars" / "plato"
     scholar_dir.mkdir(parents=True)
@@ -324,6 +338,9 @@ def test_render_html_embeds_interactive_drawer_and_no_abs_paths(tmp_path: Path) 
     html_text = ledger.with_suffix(".html").read_text(encoding="utf-8")
     assert 'data-cite-ref="plato:euthyphro#5d"' in html_text
     assert "Plato, Euthyph. 5d ↗" in html_text
+    assert 'data-pending-note="后期对话"' in html_text
+    assert 'id="scholar-popover"' in html_text
+    assert 'id="guide-toggle-btn"' in html_text
     assert 'id="source-drawer"' in html_text
     # Ensure relative source path is used instead of absolute tmp_path
     assert "vault/topics/piety/ledger.md" in html_text

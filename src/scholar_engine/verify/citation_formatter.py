@@ -61,6 +61,7 @@ _SHORT_WORK_TITLES: dict[str, str] = {
     "descartes:meditations": "Med.",
     "descartes:discourse": "Disc.",
     "aquinas:st": "ST",
+    "russell:cause1913": "On the Notion of Cause (1912–13)",
 }
 
 
@@ -104,12 +105,17 @@ def format_citations(
     chicago_title = (title_orig or title_zh or work_key).strip()
     ed_suffix = f" ({edition_id})" if edition_id else ""
     anchor_part = f", {anc}" if anc else ""
-    chicago_cite = f"{full_en}, {chicago_title}{ed_suffix}{anchor_part}."
+    is_journal = (citation_scheme or "").strip().lower() == "journal"
+    if is_journal:
+        chicago_cite = f'{full_en}, "{chicago_title}"{ed_suffix}{anchor_part}.'
+    else:
+        chicago_cite = f"{full_en}, {chicago_title}{ed_suffix}{anchor_part}."
 
     gbt_title = (title_zh or title_orig or work_key).strip()
     gbt_ed = f" ({edition_id})" if edition_id else ""
     gbt_anchor = f": {anc}" if anc else ""
-    gbt_cite = f"{zh_name}. {gbt_title}[M].{gbt_ed}{gbt_anchor}."
+    doc_type = "J" if is_journal else "M"
+    gbt_cite = f"{zh_name}. {gbt_title}[{doc_type}].{gbt_ed}{gbt_anchor}."
 
     return {
         "short": short_cite,

@@ -208,6 +208,29 @@
       color: var(--pending-fg);
       border-color: var(--pending-bd);
     }
+    button.badge-pending.is-pending-interactive {
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button.badge-pending.is-pending-interactive:hover {
+      background: #FDE9CB;
+      border-color: #D97706;
+    }
+    button.badge-guide {
+      cursor: pointer;
+      font-family: inherit;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border-color: var(--border);
+      font-weight: 600;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    button.badge-guide:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
     .badge-cite {
       background: var(--cite-bg);
       color: var(--cite-fg);
@@ -236,6 +259,87 @@
       border-top: 1px solid var(--border);
       font-size: var(--text-sm);
       color: var(--muted);
+    }
+
+    /* Contextual Floating Popover */
+    .scholar-popover {
+      position: fixed;
+      z-index: 1050;
+      width: min(390px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(19, 32, 27, 0.16);
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .popover-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .popover-close {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .popover-close:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+    .popover-clue {
+      background: var(--pending-bg);
+      border: 1px solid var(--pending-bd);
+      color: var(--pending-fg);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+    .popover-text {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 0.83rem;
+      max-width: none;
+    }
+    .popover-tip {
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+    }
+    .popover-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .popover-legend-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .popover-legend-row:last-child {
+      margin-bottom: 0;
     }
 
     /* Slide-over Primary Source Verification Drawer */
@@ -558,8 +662,9 @@
           <span class="drawer-hint">点击绿色引文胶囊可展开四层原文对照抽屉</span>
         </div>
         <div class="meta-stat">
-          <span class="badge badge-cite">已核实锚点：12</span>
-          <span class="badge badge-pending">待核验线索：6</span>
+          <span class="badge badge-cite">已核实锚点：13</span>
+          <span class="badge badge-pending">待核验线索：5</span>
+          <button type="button" id="guide-toggle-btn" class="badge badge-guide" aria-expanded="false" aria-controls="scholar-popover">? 徽章说明</button>
         </div>
       </div>
       <h1 id="sec-1">研究问题：什么是因果关系 / 如何理解因果关系？</h1>
@@ -573,7 +678,7 @@
 </ul>
 <h2 id="sec-3">2. 跨传统与跨时代立场全景对照</h2>
 <blockquote>
-<p>注：本台账严格执行<strong>双轨核验纪律</strong>——表格与细读中带有绿色胶囊的 6 处古典与近代原典锚点（古希腊语、先秦汉籍、18 世纪英文与德文公版底本）已嵌入逐字原文与四层注疏（点击胶囊可打开右侧原文核验抽屉并复制短注 / Chicago / GB/T 7714）；现当代版权文献则一律保留 <code>[待核验: ...]</code> 线索，绝不混充已核实引文。</p>
+<p>注：本台账严格执行<strong>双轨核验纪律</strong>——表格与细读中带有绿色胶囊的 <strong>7 处公版原典与公版期刊锚点</strong>（覆盖古希腊语、先秦汉籍、18 世纪英/德文原典及已入公有领域的罗素 1912–13 年期刊论文）已嵌入逐字原文与四层注疏（点击可滑出右侧对照抽屉并复制短注 / Chicago / GB/T 7714）；仍在版权保护期内的现当代期刊与专著则标为黄色 <strong><code>待核验</code> 线索</strong>（点击可弹出浮窗查看原因与本地入库方式）。</p>
 </blockquote>
 <div class="table-wrap"><table>
 <thead>
@@ -611,32 +716,32 @@
 </tr>
 <tr>
 <td><strong>罗素</strong>（因果消除论挑战）</td>
-<td>“原因”概念是前科学时期的残余；成熟基础物理学方程（如微分方程）只刻画对称的时间演化函数关系，并不使用“原因”一词。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：Bertrand Russell (1912–13), &quot;On the Notion of Cause&quot;, Proceedings of the Aristotelian Society 13: 1–26</span></td>
+<td>“原因”概念是前科学时期的残余；成熟基础物理学方程（如万有引力天文学）只刻画函数关系，并不使用“原因”一词。</td>
+<td><button type="button" class="badge badge-cite is-interactive" data-cite-ref="russell:cause1913#p.1" title="已核实原典锚点 russell:cause1913#p.1 · 点击查看四层原文对照">Russell, On the Notion of Cause (1912–13) p.1 ↗</button>（<em>PAS</em> 13: 1–26）</td>
 <td>虽击中粗朴因果观的要害，但难以解释热力学时间箭头、宏观科学中的不对称操控，以及医学与社会科学对因果归因的实质需求。</td>
 </tr>
 <tr>
 <td><strong>大卫·刘易斯</strong>（反事实理论）</td>
 <td>因果核心在于“差额制造”：若无原因事件 <var class="math-var">c</var>，结果事件 <var class="math-var">e</var> 便不会发生；通过因果链的传递闭包与精细脆弱性处理先占。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：David Lewis (1973) &quot;Causation&quot;, Journal of Philosophy 70: 556–567；(2000) &quot;Causation as Influence&quot;</span></td>
+<td><button type="button" class="badge badge-pending is-pending-interactive" data-pending-note="David Lewis (1973) &quot;Causation&quot;, Journal of Philosophy 70: 556–567；(2000) &quot;Causation as Influence&quot;" title="尚未入库本地底本 · 点击查看核验说明">待核验：David Lewis (1973) &quot;Causation&quot;, Journal of Philosophy 70: 556–567；(2000) &quot;Causation as Influence&quot; ⓘ</button></td>
 <td>面临<strong>晚期先占（late preemption）</strong>与<strong>过度决定（overdetermination）</strong>反例（如两人同时扔石击碎玻璃），以及可能世界相似性排序的语境依赖。</td>
 </tr>
 <tr>
 <td><strong>萨蒙 / 道威</strong>（过程-传递理论）</td>
 <td>因果是物理过程中的“标记传递”或“守恒量（能量、动量）的交换与相交”，属于强调实际物理生产连接的实在论进路。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：Wesley Salmon (1984) Scientific Explanation and the Causal Structure of the World; Phil Dowe (2000) Physical Causation</span></td>
+<td><button type="button" class="badge badge-pending is-pending-interactive" data-pending-note="Wesley Salmon (1984) Scientific Explanation and the Causal Structure of the World; Phil Dowe (2000) Physical Causation" title="尚未入库本地底本 · 点击查看核验说明">待核验：Wesley Salmon (1984) Scientific Explanation and the Causal Structure of the World; Phil Dowe (2000) Physical Causation ⓘ</button></td>
 <td>难以处理“缺失/不作为因果”（如未浇水导致植物枯死没有能量传递），且过分依赖微观物理量，难直接覆盖心智、法律与社会因果。</td>
 </tr>
 <tr>
 <td><strong>伍德沃德 / 珀尔</strong>（干预主义）</td>
 <td><var class="math-var">X</var> 是 <var class="math-var">Y</var> 的原因，当且仅当存在对 <var class="math-var">X</var> 的理想干预（intervention），使得在固定其他路径后 <var class="math-var">Y</var> 的值或其概率分布发生系统改变。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：James Woodward (2003) Making Things Happen, Ch. 2–3；Judea Pearl (2000/2009) Causality</span></td>
+<td><button type="button" class="badge badge-pending is-pending-interactive" data-pending-note="James Woodward (2003) Making Things Happen, Ch. 2–3；Judea Pearl (2000/2009) Causality" title="尚未入库本地底本 · 点击查看核验说明">待核验：James Woodward (2003) Making Things Happen, Ch. 2–3；Judea Pearl (2000/2009) Causality ⓘ</button></td>
 <td>高度契合科学实验与结构因果图（SCM），但“理想干预”本身已预设因果概念，属于非还原的概念阐明，且对宏观宇宙整体因果缺乏可干预性。</td>
 </tr>
 <tr>
 <td><strong>因果多元主义与奠基划界</strong></td>
 <td>因果概念至少包含“依赖/差额制造”与“生产/机制”两条线索；同时须将因果与共时的形而上学奠基（grounding）及构成明确切分。</td>
-<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：Ned Hall (2004) &quot;Two Concepts of Causation&quot;；Kit Fine (2012) &quot;Guide to Ground&quot;；Jonathan Schaffer (2016) &quot;Grounding in the Image of Causation&quot;</span></td>
+<td><button type="button" class="badge badge-pending is-pending-interactive" data-pending-note="Ned Hall (2004) &quot;Two Concepts of Causation&quot;；Kit Fine (2012) &quot;Guide to Ground&quot;；Jonathan Schaffer (2016) &quot;Grounding in the Image of Causation&quot;" title="尚未入库本地底本 · 点击查看核验说明">待核验：Ned Hall (2004) &quot;Two Concepts of Causation&quot;；Kit Fine (2012) &quot;Guide to Ground&quot;；Jonathan Schaffer (2016) &quot;Grounding in the Image of Causation&quot; ⓘ</button></td>
 <td>如何在承认多义性与层级划界的同时，防止“因果”沦为各自为政的同音异义词集合。</td>
 </tr>
 </tbody>
@@ -649,7 +754,7 @@
 <li><strong>小故</strong>（必要条件）：“有之不必然，无之必不然”——如同整体中的部分（“体也，若有端”），缺少它结果必不发生，但仅有它尚不足以保证结果成立。</li>
 <li><strong>大故</strong>（充要条件）：“有之必然，无之必不然”——所有条件齐备而必至其果，如同视觉器官、光线与对象齐备即成“见”。</li>
 </ul>
-<p>值得注意的是，两千余年后的现代哲学直到 20 世纪中叶才通过麦基（J. L. Mackie）的 <strong>INUS 条件</strong>（不足但必要之部分，属于不必要但充分的复合条件）<span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：J. L. Mackie (1965) &quot;Causes and Conditions&quot;, American Philosophical Quarterly 2: 245–264</span> 重新系统化了“个别必要条件（小故）如何嵌入整体充分条件（大故）”的逻辑结构；而《经说上》的这组界定也提示了一个历久弥新的张力：<strong>单纯的逻辑充要条件无法自动区分“原因导致结果”与“结果反推原因”的方向性，也不能把物理因果与共时构成区分开来。</strong></p>
+<p>值得注意的是，两千余年后的现代哲学直到 20 世纪中叶才通过麦基（J. L. Mackie）的 <strong>INUS 条件</strong>（不足但必要之部分，属于不必要但充分的复合条件）<button type="button" class="badge badge-pending is-pending-interactive" data-pending-note="J. L. Mackie (1965) &quot;Causes and Conditions&quot;, American Philosophical Quarterly 2: 245–264" title="尚未入库本地底本 · 点击查看核验说明">待核验：J. L. Mackie (1965) &quot;Causes and Conditions&quot;, American Philosophical Quarterly 2: 245–264 ⓘ</button> 重新系统化了“个别必要条件（小故）如何嵌入整体充分条件（大故）”的逻辑结构；而《经说上》的这组界定也提示了一个历久弥新的张力：<strong>单纯的逻辑充要条件无法自动区分“原因导致结果”与“结果反推原因”的方向性，也不能把物理因果与共时构成区分开来。</strong></p>
 <h3 id="sec-6">3.2 休谟的“双重定义”裂隙：恒常联结为何不等价于反事实依赖？</h3>
 <p>休谟在《人类理智研究》第七节第 2 部分 <button type="button" class="badge badge-cite is-interactive" data-cite-ref="hume:ehu#7.2" title="已核实原典锚点 hume:ehu#7.2 · 点击查看四层原文对照">Hume, EHU 7.2 ↗</button> 做出了因果史上最具颠覆性的语义转折。在 §59 中，他以<strong>规则论（regularity theory）</strong>定义原因：一类事件总是与另一类事件在所有事例中恒常联结，前现则人预期后者。紧接着在 §60 的同一段末句，他又用极其轻巧的“Or in other words”抛出了一个在逻辑上截然不同的<strong>反事实定义</strong>：<em>“where, if the first object had not been, the second never had existed.”</em></p>
 <p>现代分析哲学敏锐地指出，这两个被休谟并列视作同义转述的定义其实存在深刻裂隙：</p>
@@ -722,19 +827,20 @@
 </table></div>
 <h2 id="sec-9">4. 未决研究议程与后续补库清单</h2>
 <ul>
-<li class="task-item done"><span class="chk">☑</span> <strong>已锚定四语种公版原典核心段落</strong>（可在当前页面点击胶囊验证）：
+<li class="task-item done"><span class="chk">☑</span> <strong>已锚定公版原典与公版期刊核心段落</strong>（可在当前页面点击绿色胶囊验证）：
 <ul>
 <li class="task-item done"><span class="chk">☑</span> 亚里士多德《物理学》194b23（质料因）与 194b29（动力因/目的因）</li>
 <li class="task-item done"><span class="chk">☑</span> 先秦《墨子·经上 / 经说上》A1（小故 / 大故）</li>
 <li class="task-item done"><span class="chk">☑</span> 休谟《人类理智研究》7.2（恒常联结与反事实双重定义）</li>
 <li class="task-item done"><span class="chk">☑</span> 康德《纯粹理性批判》B232（第二类比总命题）与 B237（房屋 vs. 顺流之船）</li>
+<li class="task-item done"><span class="chk">☑</span> 罗素 <em>&quot;On the Notion of Cause&quot;</em>（<em>Proceedings of the Aristotelian Society</em> 13, 1912–13, p. 1，公版期刊论文）</li>
 </ul>
 </li>
-<li class="task-item"><span class="chk">☐</span> <strong>待补入本地开源语料与二阶文献</strong>（尚未入库前保持 <code>[待核验]</code> 纪律）：
+<li class="task-item"><span class="chk">☐</span> <strong>待补入本地开源语料与版权期二阶文献</strong>（尚未入库前保持 <code>[待核验]</code> 纪律）：
 <ul>
 <li class="task-item"><span class="chk">☐</span> Perseus TEI-XML 完整入库：亚里士多德《形而上学》第五卷第 2 章（<code>1013a24–1014a25</code>）与《后分析篇》第二卷第 11 章</li>
 <li class="task-item"><span class="chk">☐</span> Kanripo KRP 完整入库：《墨子》全本及孙诒让《墨子间诂》校勘层，补充“大故”文本异文全貌</li>
-<li class="task-item"><span class="chk">☐</span> PhilArchive / Zotero 二阶文献精读：Russell (1912)、Mackie (1965)、Lewis (1973/2000)、Salmon (1984)、Woodward (2003)、Hall (2004)、Fine (2012)、Schaffer (2016)</li>
+<li class="task-item"><span class="chk">☐</span> Zotero / 本地 PDF / PhilArchive 二阶文献精读：Mackie (1965)、Lewis (1973/2000)、Salmon (1984)、Woodward (2003)、Hall (2004)、Fine (2012)、Schaffer (2016)</li>
 </ul>
 </li>
 </ul>
@@ -765,6 +871,14 @@
         源文件：<code>vault/topics/what-is-causality/ledger.md</code> · 由 ScholarEngine v2.2 本地离线渲染（改稿请编辑原 Markdown 底稿）。
       </div>
     </main>
+  </div>
+
+  <div id="scholar-popover" class="scholar-popover" role="dialog" aria-labelledby="popover-title" hidden>
+    <div class="popover-head">
+      <span id="popover-title" class="popover-title"></span>
+      <button id="popover-close" type="button" class="popover-close" aria-label="关闭说明浮窗">✕</button>
+    </div>
+    <div id="popover-body"></div>
   </div>
 
   <div id="source-drawer-backdrop" class="drawer-backdrop" hidden></div>
@@ -804,7 +918,7 @@
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
 
-  <script id="scholar-sources-data" type="application/json">{"aristotle:phys#194b23": {"scholar_id": "aristotle", "work_key": "aristotle:phys", "anchor": "194b23", "editions": [{"edition_id": "bekker-grc", "edition_tier": "critical_open", "language": "grc", "citation_scheme": "bekker", "title_orig": "Φυσικὴ ἀκρόασις (Physica)", "title_zh": "物理学（Bekker 希腊原典）", "matched_anchor": "194b23", "passages": [{"canonical_anchor": "194b17", "text_raw": "ἐπεὶ δὲ τὸ εἰδέναι καὶ τὸ ἐπίστασθαι συμβαίνει περὶ πάσας τὰς μεθόδους, ὧν εἰσὶν ἀρχαὶ ἢ αἴτια ἢ στοιχεῖα, ἐκ τοῦ ταῦτα γνωρίζειν...", "is_match": false}, {"canonical_anchor": "194b23", "text_raw": "ἕνα μὲν οὖν τρόπον αἴτιον λέγεται τὸ ἐξ οὗ γίγνεταί τι ἐνυπάρχοντος, οἷον ὁ χαλκὸς τοῦ ἀνδριάντος καὶ ὁ ἄργυρος τῆς φιάλης καὶ τὰ τούτων γένη.", "is_match": true}, {"canonical_anchor": "194b26", "text_raw": "ἄλλον δὲ τὸ εἶδος καὶ τὸ παράδειγμα, τοῦτο δ’ ἐστὶν ὁ λόγος ὁ τοῦ τί ἦν εἶναι καὶ τὰ τούτου γένη...", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "app. 194b23", "canonical_anchor": "194b23", "text_raw": "Bekker 1831 版：ἐνυπάρχοντος（内在于生成物之中）为四因首义“质料因”之关键界定，对应《形而上学》Δ.2 1013a24 平行文本。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "194b23", "text_raw": "公版底本依据 Perseus / Bekker 标准页码分节对齐。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "bekker", "title_orig": "Physica", "title_zh": "物理学（中译对照参考）", "matched_anchor": "194b23", "passages": [{"canonical_anchor": "194b23", "text_raw": "在一种意义上，“原因”指事物由之生成并内在于其中的东西，例如青铜是雕像的原因，白银是圣杯的原因，以及它们各自的属。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "194b23", "text_raw": "αἴτιον 兼含现代汉语“原因”与“解释性根源/理由”；此处为示例直译，研究引用应核对希腊原词及权威中译本。"}]}}], "ref": "aristotle:phys#194b23", "citations": {"short": "Aristotle, Phys. 194b23", "chicago": "Aristotle, Φυσικὴ ἀκρόασις (Physica) (bekker-grc), 194b23.", "gbt7714": "亚里士多德. 物理学（Bekker 希腊原典）[M]. (bekker-grc): 194b23."}}, "aristotle:phys#194b29": {"scholar_id": "aristotle", "work_key": "aristotle:phys", "anchor": "194b29", "editions": [{"edition_id": "bekker-grc", "edition_tier": "critical_open", "language": "grc", "citation_scheme": "bekker", "title_orig": "Φυσικὴ ἀκρόασις (Physica)", "title_zh": "物理学（Bekker 希腊原典）", "matched_anchor": "194b29", "passages": [{"canonical_anchor": "194b29", "text_raw": "ἔτι ὅθεν ἡ ἀρχὴ τῆς μεταβολῆς ἡ πρώτη ἢ τῆς ἠρεμήσεως, οἷον ὁ βουλεύσας αἴτιος, καὶ ὁ πατὴρ τοῦ τέκνου, καὶ ὅλως τὸ ποιοῦν τοῦ ποιουμένου καὶ τὸ μεταβάλλον τοῦ μεταβαλλομένου.", "is_match": true}, {"canonical_anchor": "194b32", "text_raw": "ἔτι ὡς τὸ τέλος· τοῦτο δ’ ἐστὶν τὸ οὗ ἕνεκα, οἷον τοῦ περιπατεῖν ἡ ὑγίεια.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "app. 194b29", "canonical_anchor": "194b29", "text_raw": "Bekker 1831 / Ross 校勘本：ἡ πρώτη（第一/首要开端）标明了严格意义上的动力因起点，后世拉丁经院哲学译为 causa efficiens。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "194b29", "text_raw": "194b29 界定动力因（“变化或静止的第一开端”），紧接的 194b32 界定目的因（“为了什么”，如散步是为了健康）。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "bekker", "title_orig": "Physica", "title_zh": "物理学（中译对照参考）", "matched_anchor": "194b29", "passages": [{"canonical_anchor": "194b29", "text_raw": "再者，变化或静止的第一开端也是原因，例如出谋划策者是原因，父亲是孩子的原因，总之主动者是受动者的原因，引起变化者是被变化者的原因。", "is_match": true}, {"canonical_anchor": "194b32", "text_raw": "再者，作为目的的东西也是原因，即“为了什么”（之所以然之目的），例如健康是散步的原因。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "194b29", "text_raw": "注意 ὁ βουλεύσας（深思熟虑/谋划者）与 ὁ πατήρ（父亲）并举，表明亚里士多德的动力因既包含意向行动者也包含自然生成起点。"}]}}], "ref": "aristotle:phys#194b29", "citations": {"short": "Aristotle, Phys. 194b29", "chicago": "Aristotle, Φυσικὴ ἀκρόασις (Physica) (bekker-grc), 194b29.", "gbt7714": "亚里士多德. 物理学（Bekker 希腊原典）[M]. (bekker-grc): 194b29."}}, "mozi:jing#A1": {"scholar_id": "mozi", "work_key": "mozi:jing", "anchor": "A1", "editions": [{"edition_id": "krp-lzh", "edition_tier": "critical_open", "language": "lzh", "citation_scheme": "kanripo", "title_orig": "墨子·經上 / 經說上", "title_zh": "墨子·经上", "matched_anchor": "A1", "passages": [{"canonical_anchor": "经上 A1", "text_raw": "故，所得而后成也。", "is_match": true}, {"canonical_anchor": "经说上 A1", "text_raw": "故：小故，有之不必然，无之必不然。体也，若有端。大故，有之必然，无之必不然。若见之成见也。", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "间诂校记", "canonical_anchor": "A1", "text_raw": "传世道藏本《经说上》“大故”作“有之必無然，若見之成見也”；清末孙诒让《墨子间诂》据文意与对偶例校改“无然”为“然”，近世谭戒甫、高亨等亦多从“有之必然，无之必不然”之校读。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "A1", "text_raw": "依汉籍公版底本与现代整理本“A1（经上第一条）”通行编号对齐，兼采《经上》界说与《经说上》疏解。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "kanripo", "title_orig": "墨子·經上 / 經說上", "title_zh": "墨子·经上（白话释读参考）", "matched_anchor": "A1", "passages": [{"canonical_anchor": "经上 A1", "text_raw": "“故”（原因/根据），是指必须具备它之后事物才得以成就的条件。", "is_match": true}, {"canonical_anchor": "经说上 A1", "text_raw": "“故”分为两类：小故（必要条件），有它未必就会产生结果，没有它则必然不会产生结果，如同整体中的一个部分（如几何之端点）；大故（充分必要条件），有它则结果必然产生，没有它则结果必然不产生，就像视觉诸条件齐备而必定成就视觉一样。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "A1", "text_raw": "“体也，若有端”呼应《经上》A2“体，分于兼也”，说明“小故”是作为整体必要构成要素的单一条件；学界常将此条与现代 Mackie 的 INUS 条件对照研究。"}]}}], "ref": "mozi:jing#A1", "citations": {"short": "《墨子·经上》A1", "chicago": "Mozi, 墨子·經上 / 經說上 (krp-lzh), A1.", "gbt7714": "墨子. 墨子·经上[M]. (krp-lzh): A1."}}, "hume:ehu#7.2": {"scholar_id": "hume", "work_key": "hume:ehu", "anchor": "7.2", "editions": [{"edition_id": "1777-en", "edition_tier": "critical_open", "language": "en", "citation_scheme": "section", "title_orig": "An Enquiry concerning Human Understanding", "title_zh": "人类理智研究（1777 年公版英文原典）", "matched_anchor": "7.2", "passages": [{"canonical_anchor": "7.2 (§59)", "text_raw": "When one particular species of event has always, in all instances, been conjoined with another, we make no longer any scruple of foretelling one upon the appearance of the other... We then call the one object, Cause; the other, Effect.", "is_match": true}, {"canonical_anchor": "7.2 (§60)", "text_raw": "We may define a cause to be an object, followed by another, and where all the objects similar to the first are followed by objects similar to the second. Or in other words where, if the first object had not been, the second never had existed.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "1777 ed.", "canonical_anchor": "7.2", "text_raw": "1777 年伦敦死后定本（Selby-Bigge 版页码 74–76；Beauchamp 版 7.28–7.29）两处定义并列于同一段落内。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "7.2", "text_raw": "休谟在 §60 将“规则性定义”（constant conjunction）与“反事实定义”（if the first object had not been...）以“Or in other words”并置，现代分析哲学指出两者在逻辑与反例承受力上并不等价。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "section", "title_orig": "An Enquiry concerning Human Understanding", "title_zh": "人类理智研究（中译对照参考）", "matched_anchor": "7.2", "passages": [{"canonical_anchor": "7.2 (§59)", "text_raw": "当某一特定种类的事件总是在所有事例中都与另一种事件相联结时，我们就不再犹豫，在其中一个出现时预言另一个……此时我们称前一对象为“原因”，称另一对象为“结果”。", "is_match": true}, {"canonical_anchor": "7.2 (§60)", "text_raw": "我们可以把原因定义为：一个对象继之以另一个对象，且凡与第一个相似的对象都继之以与第二个相似的对象；或者换言之，若没有第一个对象，第二个对象就绝不会存在。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "7.2", "text_raw": "conjoined（联结/伴随）在休谟文本中严格区分于“必然联系（necessary connexion）”；§60 后半句即大卫·刘易斯 1973 年反事实因果理论直接引为发端的一句。"}]}}], "ref": "hume:ehu#7.2", "citations": {"short": "Hume, EHU 7.2", "chicago": "David Hume, An Enquiry concerning Human Understanding (1777-en), 7.2.", "gbt7714": "休谟. 人类理智研究（1777 年公版英文原典）[M]. (1777-en): 7.2."}}, "kant:krv#B232": {"scholar_id": "kant", "work_key": "kant:krv", "anchor": "B232", "editions": [{"edition_id": "1787-de", "edition_tier": "critical_open", "language": "de", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（1787 年 B 版德文原典）", "matched_anchor": "B232", "passages": [{"canonical_anchor": "B232", "text_raw": "Grundsatz der Zeitfolge nach dem Gesetze der Kausalität. Alle Veränderungen geschehen nach dem Gesetze der Verknüpfung der Ursache und Wirkung.", "is_match": true}, {"canonical_anchor": "B233", "text_raw": "Ich nehme wahr, daß Erscheinungen auf einander folgen, d.i. daß ein Zustand der Dinge zu einer Zeit ist, dessen Gegenteil im vorigen Zustande war.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "A189 异文", "canonical_anchor": "B232", "text_raw": "1781 年 A 版（A189）第二类比原命题为：“Alles, was geschieht (anhebt zu sein), setzt etwas voraus, worauf es nach einer Regel folgt.”（一切发生着的东西都预设某种东西，它按规则继之而来。）"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "B232", "text_raw": "据 1787 年第二版（B 版）与 Akademie-Ausgabe Bd. III 公版文本对齐。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（中译对照参考）", "matched_anchor": "B232", "passages": [{"canonical_anchor": "B232", "text_raw": "按因果律的时间相继原理：一切变化都按照原因和结果的联结律发生。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "B232", "text_raw": "Veränderung（变化）在康德术语中专指同一持存实体状态之更替；B 版把“按规则相继”明确改写为“按因果联结律发生”。"}]}}], "ref": "kant:krv#B232", "citations": {"short": "Kant, KrV B232", "chicago": "Immanuel Kant, Kritik der reinen Vernunft (1787-de), B232.", "gbt7714": "康德. 纯粹理性批判（1787 年 B 版德文原典）[M]. (1787-de): B232."}}, "kant:krv#B237": {"scholar_id": "kant", "work_key": "kant:krv", "anchor": "B237", "editions": [{"edition_id": "1787-de", "edition_tier": "critical_open", "language": "de", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（1787 年 B 版德文原典）", "matched_anchor": "B237", "passages": [{"canonical_anchor": "A190/B235", "text_raw": "Die Apprehension des Mannigfaltigen der Erscheinung ist jederzeit sukzessiv. Die Vorstellungen der Teile folgen auf einander.", "is_match": false}, {"canonical_anchor": "A192/B237", "text_raw": "Zum Beispiel die Apprehension des Mannigfaltigen in der Erscheinung eines Hauses, das vor mir steht, ist sukzessiv. Nun ist die Frage: ob das Mannigfaltige dieses Hauses selbst auch in sich sukzessiv sei, welches freilich niemand zugeben wird.", "is_match": true}, {"canonical_anchor": "A192/B237–238", "text_raw": "Ich sehe z.B. ein Schiff den Strom hinabtreiben. Meine Wahrnehmung seiner Stelle unterhalb, folgt auf die Wahrnehmung der Stelle desselben oberhalb dem Laufe des Flusses, und es ist unmöglich, daß in der Apprehension dieser Erscheinung das Schiff zuerst unterhalb, nachher aber oberhalb des Stromes wahrgenommen werden sollte.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "A192/B237", "canonical_anchor": "B237", "text_raw": "“房屋”与“顺流之船”对比段在 1781 年 A 版（A192）与 1787 年 B 版（B237–B238）原文几乎完全一致。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "B237", "text_raw": "此段构成康德第二类比的核心先验论证：主观领会（Apprehension）总是前后相继的，但只有不可逆的客观相继才需预设因果律作为先验规则。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（中译对照参考）", "matched_anchor": "B237", "passages": [{"canonical_anchor": "A192/B237", "text_raw": "例如，对我面前一座房屋的现象中的杂多之领会是相继的。现在问题是：这座房屋本身的杂多在自身中是否也是相继的？这当然没有人会承认。", "is_match": true}, {"canonical_anchor": "A192/B237–238", "text_raw": "再如我看见一艘船顺流而下。我对它处于下游位置的知觉，紧随在先对它处于上游位置的知觉之后；而在这一现象的领会中，绝不可能先知觉到船在下游、然后再知觉到船在上游。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "B237", "text_raw": "Apprehension（领会）指直观中表象的逐次把握；“不可逆性（Unmöglichkeit, die Ordnung umzukehren）”是康德区分主观时间流与客观事件的认识论枢轴。"}]}}], "ref": "kant:krv#B237", "citations": {"short": "Kant, KrV B237", "chicago": "Immanuel Kant, Kritik der reinen Vernunft (1787-de), B237.", "gbt7714": "康德. 纯粹理性批判（1787 年 B 版德文原典）[M]. (1787-de): B237."}}}</script>
+  <script id="scholar-sources-data" type="application/json">{"aristotle:phys#194b23": {"scholar_id": "aristotle", "work_key": "aristotle:phys", "anchor": "194b23", "editions": [{"edition_id": "bekker-grc", "edition_tier": "critical_open", "language": "grc", "citation_scheme": "bekker", "title_orig": "Φυσικὴ ἀκρόασις (Physica)", "title_zh": "物理学（Bekker 希腊原典）", "matched_anchor": "194b23", "passages": [{"canonical_anchor": "194b17", "text_raw": "ἐπεὶ δὲ τὸ εἰδέναι καὶ τὸ ἐπίστασθαι συμβαίνει περὶ πάσας τὰς μεθόδους, ὧν εἰσὶν ἀρχαὶ ἢ αἴτια ἢ στοιχεῖα, ἐκ τοῦ ταῦτα γνωρίζειν...", "is_match": false}, {"canonical_anchor": "194b23", "text_raw": "ἕνα μὲν οὖν τρόπον αἴτιον λέγεται τὸ ἐξ οὗ γίγνεταί τι ἐνυπάρχοντος, οἷον ὁ χαλκὸς τοῦ ἀνδριάντος καὶ ὁ ἄργυρος τῆς φιάλης καὶ τὰ τούτων γένη.", "is_match": true}, {"canonical_anchor": "194b26", "text_raw": "ἄλλον δὲ τὸ εἶδος καὶ τὸ παράδειγμα, τοῦτο δ’ ἐστὶν ὁ λόγος ὁ τοῦ τί ἦν εἶναι καὶ τὰ τούτου γένη...", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "app. 194b23", "canonical_anchor": "194b23", "text_raw": "Bekker 1831 版：ἐνυπάρχοντος（内在于生成物之中）为四因首义“质料因”之关键界定，对应《形而上学》Δ.2 1013a24 平行文本。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "194b23", "text_raw": "公版底本依据 Perseus / Bekker 标准页码分节对齐。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "bekker", "title_orig": "Physica", "title_zh": "物理学（中译对照参考）", "matched_anchor": "194b23", "passages": [{"canonical_anchor": "194b23", "text_raw": "在一种意义上，“原因”指事物由之生成并内在于其中的东西，例如青铜是雕像的原因，白银是圣杯的原因，以及它们各自的属。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "194b23", "text_raw": "αἴτιον 兼含现代汉语“原因”与“解释性根源/理由”；此处为示例直译，研究引用应核对希腊原词及权威中译本。"}]}}], "ref": "aristotle:phys#194b23", "citations": {"short": "Aristotle, Phys. 194b23", "chicago": "Aristotle, Φυσικὴ ἀκρόασις (Physica) (bekker-grc), 194b23.", "gbt7714": "亚里士多德. 物理学（Bekker 希腊原典）[M]. (bekker-grc): 194b23."}}, "aristotle:phys#194b29": {"scholar_id": "aristotle", "work_key": "aristotle:phys", "anchor": "194b29", "editions": [{"edition_id": "bekker-grc", "edition_tier": "critical_open", "language": "grc", "citation_scheme": "bekker", "title_orig": "Φυσικὴ ἀκρόασις (Physica)", "title_zh": "物理学（Bekker 希腊原典）", "matched_anchor": "194b29", "passages": [{"canonical_anchor": "194b29", "text_raw": "ἔτι ὅθεν ἡ ἀρχὴ τῆς μεταβολῆς ἡ πρώτη ἢ τῆς ἠρεμήσεως, οἷον ὁ βουλεύσας αἴτιος, καὶ ὁ πατὴρ τοῦ τέκνου, καὶ ὅλως τὸ ποιοῦν τοῦ ποιουμένου καὶ τὸ μεταβάλλον τοῦ μεταβαλλομένου.", "is_match": true}, {"canonical_anchor": "194b32", "text_raw": "ἔτι ὡς τὸ τέλος· τοῦτο δ’ ἐστὶν τὸ οὗ ἕνεκα, οἷον τοῦ περιπατεῖν ἡ ὑγίεια.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "app. 194b29", "canonical_anchor": "194b29", "text_raw": "Bekker 1831 / Ross 校勘本：ἡ πρώτη（第一/首要开端）标明了严格意义上的动力因起点，后世拉丁经院哲学译为 causa efficiens。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "194b29", "text_raw": "194b29 界定动力因（“变化或静止的第一开端”），紧接的 194b32 界定目的因（“为了什么”，如散步是为了健康）。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "bekker", "title_orig": "Physica", "title_zh": "物理学（中译对照参考）", "matched_anchor": "194b29", "passages": [{"canonical_anchor": "194b29", "text_raw": "再者，变化或静止的第一开端也是原因，例如出谋划策者是原因，父亲是孩子的原因，总之主动者是受动者的原因，引起变化者是被变化者的原因。", "is_match": true}, {"canonical_anchor": "194b32", "text_raw": "再者，作为目的的东西也是原因，即“为了什么”（之所以然之目的），例如健康是散步的原因。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "194b29", "text_raw": "注意 ὁ βουλεύσας（深思熟虑/谋划者）与 ὁ πατήρ（父亲）并举，表明亚里士多德的动力因既包含意向行动者也包含自然生成起点。"}]}}], "ref": "aristotle:phys#194b29", "citations": {"short": "Aristotle, Phys. 194b29", "chicago": "Aristotle, Φυσικὴ ἀκρόασις (Physica) (bekker-grc), 194b29.", "gbt7714": "亚里士多德. 物理学（Bekker 希腊原典）[M]. (bekker-grc): 194b29."}}, "mozi:jing#A1": {"scholar_id": "mozi", "work_key": "mozi:jing", "anchor": "A1", "editions": [{"edition_id": "krp-lzh", "edition_tier": "critical_open", "language": "lzh", "citation_scheme": "kanripo", "title_orig": "墨子·經上 / 經說上", "title_zh": "墨子·经上", "matched_anchor": "A1", "passages": [{"canonical_anchor": "经上 A1", "text_raw": "故，所得而后成也。", "is_match": true}, {"canonical_anchor": "经说上 A1", "text_raw": "故：小故，有之不必然，无之必不然。体也，若有端。大故，有之必然，无之必不然。若见之成见也。", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "间诂校记", "canonical_anchor": "A1", "text_raw": "传世道藏本《经说上》“大故”作“有之必無然，若見之成見也”；清末孙诒让《墨子间诂》据文意与对偶例校改“无然”为“然”，近世谭戒甫、高亨等亦多从“有之必然，无之必不然”之校读。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "A1", "text_raw": "依汉籍公版底本与现代整理本“A1（经上第一条）”通行编号对齐，兼采《经上》界说与《经说上》疏解。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "kanripo", "title_orig": "墨子·經上 / 經說上", "title_zh": "墨子·经上（白话释读参考）", "matched_anchor": "A1", "passages": [{"canonical_anchor": "经上 A1", "text_raw": "“故”（原因/根据），是指必须具备它之后事物才得以成就的条件。", "is_match": true}, {"canonical_anchor": "经说上 A1", "text_raw": "“故”分为两类：小故（必要条件），有它未必就会产生结果，没有它则必然不会产生结果，如同整体中的一个部分（如几何之端点）；大故（充分必要条件），有它则结果必然产生，没有它则结果必然不产生，就像视觉诸条件齐备而必定成就视觉一样。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "A1", "text_raw": "“体也，若有端”呼应《经上》A2“体，分于兼也”，说明“小故”是作为整体必要构成要素的单一条件；学界常将此条与现代 Mackie 的 INUS 条件对照研究。"}]}}], "ref": "mozi:jing#A1", "citations": {"short": "《墨子·经上》A1", "chicago": "Mozi, 墨子·經上 / 經說上 (krp-lzh), A1.", "gbt7714": "墨子. 墨子·经上[M]. (krp-lzh): A1."}}, "hume:ehu#7.2": {"scholar_id": "hume", "work_key": "hume:ehu", "anchor": "7.2", "editions": [{"edition_id": "1777-en", "edition_tier": "critical_open", "language": "en", "citation_scheme": "section", "title_orig": "An Enquiry concerning Human Understanding", "title_zh": "人类理智研究（1777 年公版英文原典）", "matched_anchor": "7.2", "passages": [{"canonical_anchor": "7.2 (§59)", "text_raw": "When one particular species of event has always, in all instances, been conjoined with another, we make no longer any scruple of foretelling one upon the appearance of the other... We then call the one object, Cause; the other, Effect.", "is_match": true}, {"canonical_anchor": "7.2 (§60)", "text_raw": "We may define a cause to be an object, followed by another, and where all the objects similar to the first are followed by objects similar to the second. Or in other words where, if the first object had not been, the second never had existed.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "1777 ed.", "canonical_anchor": "7.2", "text_raw": "1777 年伦敦死后定本（Selby-Bigge 版页码 74–76；Beauchamp 版 7.28–7.29）两处定义并列于同一段落内。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "7.2", "text_raw": "休谟在 §60 将“规则性定义”（constant conjunction）与“反事实定义”（if the first object had not been...）以“Or in other words”并置，现代分析哲学指出两者在逻辑与反例承受力上并不等价。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "section", "title_orig": "An Enquiry concerning Human Understanding", "title_zh": "人类理智研究（中译对照参考）", "matched_anchor": "7.2", "passages": [{"canonical_anchor": "7.2 (§59)", "text_raw": "当某一特定种类的事件总是在所有事例中都与另一种事件相联结时，我们就不再犹豫，在其中一个出现时预言另一个……此时我们称前一对象为“原因”，称另一对象为“结果”。", "is_match": true}, {"canonical_anchor": "7.2 (§60)", "text_raw": "我们可以把原因定义为：一个对象继之以另一个对象，且凡与第一个相似的对象都继之以与第二个相似的对象；或者换言之，若没有第一个对象，第二个对象就绝不会存在。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "7.2", "text_raw": "conjoined（联结/伴随）在休谟文本中严格区分于“必然联系（necessary connexion）”；§60 后半句即大卫·刘易斯 1973 年反事实因果理论直接引为发端的一句。"}]}}], "ref": "hume:ehu#7.2", "citations": {"short": "Hume, EHU 7.2", "chicago": "David Hume, An Enquiry concerning Human Understanding (1777-en), 7.2.", "gbt7714": "休谟. 人类理智研究（1777 年公版英文原典）[M]. (1777-en): 7.2."}}, "kant:krv#B232": {"scholar_id": "kant", "work_key": "kant:krv", "anchor": "B232", "editions": [{"edition_id": "1787-de", "edition_tier": "critical_open", "language": "de", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（1787 年 B 版德文原典）", "matched_anchor": "B232", "passages": [{"canonical_anchor": "B232", "text_raw": "Grundsatz der Zeitfolge nach dem Gesetze der Kausalität. Alle Veränderungen geschehen nach dem Gesetze der Verknüpfung der Ursache und Wirkung.", "is_match": true}, {"canonical_anchor": "B233", "text_raw": "Ich nehme wahr, daß Erscheinungen auf einander folgen, d.i. daß ein Zustand der Dinge zu einer Zeit ist, dessen Gegenteil im vorigen Zustande war.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "A189 异文", "canonical_anchor": "B232", "text_raw": "1781 年 A 版（A189）第二类比原命题为：“Alles, was geschieht (anhebt zu sein), setzt etwas voraus, worauf es nach einer Regel folgt.”（一切发生着的东西都预设某种东西，它按规则继之而来。）"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "B232", "text_raw": "据 1787 年第二版（B 版）与 Akademie-Ausgabe Bd. III 公版文本对齐。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（中译对照参考）", "matched_anchor": "B232", "passages": [{"canonical_anchor": "B232", "text_raw": "按因果律的时间相继原理：一切变化都按照原因和结果的联结律发生。", "is_match": true}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "B232", "text_raw": "Veränderung（变化）在康德术语中专指同一持存实体状态之更替；B 版把“按规则相继”明确改写为“按因果联结律发生”。"}]}}], "ref": "kant:krv#B232", "citations": {"short": "Kant, KrV B232", "chicago": "Immanuel Kant, Kritik der reinen Vernunft (1787-de), B232.", "gbt7714": "康德. 纯粹理性批判（1787 年 B 版德文原典）[M]. (1787-de): B232."}}, "kant:krv#B237": {"scholar_id": "kant", "work_key": "kant:krv", "anchor": "B237", "editions": [{"edition_id": "1787-de", "edition_tier": "critical_open", "language": "de", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（1787 年 B 版德文原典）", "matched_anchor": "B237", "passages": [{"canonical_anchor": "A190/B235", "text_raw": "Die Apprehension des Mannigfaltigen der Erscheinung ist jederzeit sukzessiv. Die Vorstellungen der Teile folgen auf einander.", "is_match": false}, {"canonical_anchor": "A192/B237", "text_raw": "Zum Beispiel die Apprehension des Mannigfaltigen in der Erscheinung eines Hauses, das vor mir steht, ist sukzessiv. Nun ist die Frage: ob das Mannigfaltige dieses Hauses selbst auch in sich sukzessiv sei, welches freilich niemand zugeben wird.", "is_match": true}, {"canonical_anchor": "A192/B237–238", "text_raw": "Ich sehe z.B. ein Schiff den Strom hinabtreiben. Meine Wahrnehmung seiner Stelle unterhalb, folgt auf die Wahrnehmung der Stelle desselben oberhalb dem Laufe des Flusses, und es ist unmöglich, daß in der Apprehension dieser Erscheinung das Schiff zuerst unterhalb, nachher aber oberhalb des Stromes wahrgenommen werden sollte.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "A192/B237", "canonical_anchor": "B237", "text_raw": "“房屋”与“顺流之船”对比段在 1781 年 A 版（A192）与 1787 年 B 版（B237–B238）原文几乎完全一致。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "B237", "text_raw": "此段构成康德第二类比的核心先验论证：主观领会（Apprehension）总是前后相继的，但只有不可逆的客观相继才需预设因果律作为先验规则。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "aa", "title_orig": "Kritik der reinen Vernunft", "title_zh": "纯粹理性批判（中译对照参考）", "matched_anchor": "B237", "passages": [{"canonical_anchor": "A192/B237", "text_raw": "例如，对我面前一座房屋的现象中的杂多之领会是相继的。现在问题是：这座房屋本身的杂多在自身中是否也是相继的？这当然没有人会承认。", "is_match": true}, {"canonical_anchor": "A192/B237–238", "text_raw": "再如我看见一艘船顺流而下。我对它处于下游位置的知觉，紧随在先对它处于上游位置的知觉之后；而在这一现象的领会中，绝不可能先知觉到船在下游、然后再知觉到船在上游。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "B237", "text_raw": "Apprehension（领会）指直观中表象的逐次把握；“不可逆性（Unmöglichkeit, die Ordnung umzukehren）”是康德区分主观时间流与客观事件的认识论枢轴。"}]}}], "ref": "kant:krv#B237", "citations": {"short": "Kant, KrV B237", "chicago": "Immanuel Kant, Kritik der reinen Vernunft (1787-de), B237.", "gbt7714": "康德. 纯粹理性批判（1787 年 B 版德文原典）[M]. (1787-de): B237."}}, "russell:cause1913#p.1": {"scholar_id": "russell", "work_key": "russell:cause1913", "anchor": "p.1", "editions": [{"edition_id": "PAS 13 (1912–13)", "edition_tier": "critical_open", "language": "en", "citation_scheme": "journal", "title_orig": "On the Notion of Cause", "title_zh": "论原因概念（Proceedings of the Aristotelian Society 13, pp. 1–26）", "matched_anchor": "p.1", "passages": [{"canonical_anchor": "p.1 ¶1", "text_raw": "All philosophers, of every school, imagine that causation is one of the fundamental axioms or postulates of science, yet, oddly enough, in advanced sciences such as gravitational astronomy, the word 'cause' never occurs.", "is_match": true}, {"canonical_anchor": "p.1 ¶2", "text_raw": "The law of causality, I believe, like much that passes muster among philosophers, is a relic of a bygone age, surviving, like the monarchy, only because it is erroneously supposed to do no harm.", "is_match": false}], "notes": {"authorial": [], "apparatus": [{"note_marker": "PAS 1912–13", "canonical_anchor": "p.1", "text_raw": "首发于 Proceedings of the Aristotelian Society, New Series, Vol. 13 (1912–1913), pp. 1–26（已入公有领域）；后收入 Mysticism and Logic (1918)。"}], "editorial": [{"note_marker": "ed.", "canonical_anchor": "p.1", "text_raw": "本条目展示 ScholarEngine 对学术期刊论文按卷期与页码（p.1）锚定核验的效果；在本地研究时，版权期内的期刊 PDF 经 Zotero 7 / MinerU 入库后亦可点击核验并生成 zotero:// 页码回跳。"}], "translator": []}}, {"edition_id": "demo-zh", "edition_tier": "public_domain_fallback", "language": "zh", "citation_scheme": "journal", "title_orig": "On the Notion of Cause", "title_zh": "论原因概念（中译对照参考）", "matched_anchor": "p.1", "passages": [{"canonical_anchor": "p.1 ¶1", "text_raw": "各派哲学家都设想因果律是科学的基本公理或公设之一；然而奇怪的是，在诸如引力天文学这类成熟科学中，“原因”一词从未出现。", "is_match": true}, {"canonical_anchor": "p.1 ¶2", "text_raw": "在我看来，因果律就像哲学家之间通行的许多观念一样，是过往时代的遗物；它之所以像君主制一样留存至今，仅仅因为人们错误地以为它无害。", "is_match": false}], "notes": {"authorial": [], "apparatus": [], "editorial": [], "translator": [{"note_marker": "译注", "canonical_anchor": "p.1", "text_raw": "gravitational astronomy 指牛顿万有引力天文学；罗素后文（pp. 13–15）以微分方程刻画时间对称状态函数，作为现代因果消除论的经典起点。"}]}}], "ref": "russell:cause1913#p.1", "citations": {"short": "Russell, On the Notion of Cause (1912–13) p.1", "chicago": "Bertrand Russell, \"On the Notion of Cause\" (PAS 13 (1912–13)), p.1.", "gbt7714": "伯特兰·罗素. 论原因概念（Proceedings of the Aristotelian Society 13, pp. 1–26）[J]. (PAS 13 (1912–13)): p.1."}}}</script>
   <script>
 (function () {
   const dataEl = document.getElementById("scholar-sources-data");
@@ -1081,9 +1195,166 @@
 
   if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
   backdrop.addEventListener("click", closeDrawer);
+
+  // Floating Popover for [待核验] leads & Dual-Track Legend
+  const popover = document.getElementById("scholar-popover");
+  const popTitle = document.getElementById("popover-title");
+  const popBody = document.getElementById("popover-body");
+  const popClose = document.getElementById("popover-close");
+  const guideBtn = document.getElementById("guide-toggle-btn");
+  let popTrigger = null;
+
+  function closePopover() {
+    if (!popover || popover.hidden) return;
+    popover.hidden = true;
+    if (popTrigger && popTrigger.id === "guide-toggle-btn") {
+      popTrigger.setAttribute("aria-expanded", "false");
+    }
+    popTrigger = null;
+  }
+
+  function positionPopover(trigger) {
+    if (!popover || !trigger) return;
+    popover.hidden = false;
+    const rect = trigger.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    let top = rect.bottom + 8;
+    if (top + popRect.height > window.innerHeight - 12) {
+      const above = rect.top - popRect.height - 8;
+      if (above >= 12) top = above;
+    }
+    top = Math.max(12, Math.min(top, window.innerHeight - popRect.height - 12));
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - popRect.width - 12));
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.left = `${Math.round(left)}px`;
+  }
+
+  function openPendingPopover(noteText, trigger) {
+    if (!popover || !popTitle || !popBody) return;
+    if (!popover.hidden && popTrigger === trigger) {
+      closePopover();
+      return;
+    }
+    popTrigger = trigger;
+    popTitle.textContent = "为什么标为「待核验线索」？";
+    popBody.replaceChildren();
+
+    const clueBox = document.createElement("div");
+    clueBox.className = "popover-clue";
+    clueBox.textContent = noteText;
+    popBody.appendChild(clueBox);
+
+    const p1 = document.createElement("p");
+    p1.className = "popover-text";
+    p1.textContent =
+      "「待核验」并不表示文献本身存疑，而是说明其全文底本尚未导入当前本地语料库，程序尚未完成逐字比对，因此绝不冒充已核实引文（在公开在线 Demo 中，仍在版权保护期内的现当代期刊与专著亦保持此状态）。";
+    popBody.appendChild(p1);
+
+    const p2 = document.createElement("p");
+    p2.className = "popover-text popover-tip";
+    p2.textContent =
+      "本地研究时：将 PDF 放入 scholars/{id}/raw_drop/ 或连接 Zotero 7 本地 API / PhilArchive 入库，并运行 scholar topic-verify，即可转为绿色可点击锚点（支持右侧四层抽屉与 zotero:// 页码回跳）。";
+    popBody.appendChild(p2);
+
+    const actions = document.createElement("div");
+    actions.className = "popover-actions";
+    const copyClueBtn = document.createElement("button");
+    copyClueBtn.type = "button";
+    copyClueBtn.className = "drawer-copy-btn";
+    copyClueBtn.textContent = "复制检索线索";
+    copyClueBtn.addEventListener("click", () => {
+      const done = () => {
+        copyClueBtn.textContent = "已复制 ✓";
+        setTimeout(() => {
+          copyClueBtn.textContent = "复制检索线索";
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(noteText).then(done, () => fallbackCopy(noteText, done));
+      } else {
+        fallbackCopy(noteText, done);
+      }
+    });
+    actions.appendChild(copyClueBtn);
+    popBody.appendChild(actions);
+
+    positionPopover(trigger);
+  }
+
+  function openGuidePopover(trigger) {
+    if (!popover || !popTitle || !popBody) return;
+    if (!popover.hidden && popTrigger === trigger) {
+      closePopover();
+      return;
+    }
+    popTrigger = trigger;
+    if (guideBtn) guideBtn.setAttribute("aria-expanded", "true");
+    popTitle.textContent = "双轨核验徽章说明";
+    popBody.replaceChildren();
+
+    const rows = [
+      {
+        pillClass: "badge badge-cite",
+        pillText: "绿色胶囊 ↗",
+        desc: "已入库本地底本并锚定标准页码/期卷（覆盖古籍原典与公版期刊论文）；点击滑出右侧四层原文对照抽屉并一键复制短注 / Chicago / GB/T 7714。",
+      },
+      {
+        pillClass: "badge badge-pending",
+        pillText: "黄色徽章 ⓘ",
+        desc: "尚未入库本地底本的工作线索（或在公开演示中受版权保护的现当代期刊与专著）；点击查看原因并一键复制题录线索以便本地补库。",
+      },
+    ];
+    rows.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "popover-legend-row";
+      const badge = document.createElement("span");
+      badge.className = item.pillClass;
+      badge.textContent = item.pillText;
+      const desc = document.createElement("p");
+      desc.className = "popover-text";
+      desc.textContent = item.desc;
+      row.appendChild(badge);
+      row.appendChild(desc);
+      popBody.appendChild(row);
+    });
+
+    positionPopover(trigger);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const target = ev.target;
+    const citeTrigger = target && target.closest ? target.closest("[data-cite-ref]") : null;
+    if (citeTrigger) {
+      closePopover();
+      return;
+    }
+    const pendingBtn = target && target.closest ? target.closest("[data-pending-note]") : null;
+    if (pendingBtn) {
+      openPendingPopover(pendingBtn.getAttribute("data-pending-note") || "", pendingBtn);
+      return;
+    }
+    const gBtn = target && target.closest ? target.closest("#guide-toggle-btn") : null;
+    if (gBtn) {
+      openGuidePopover(gBtn);
+      return;
+    }
+    if (popover && !popover.hidden && target && !popover.contains(target)) {
+      closePopover();
+    }
+  });
+
+  if (popClose) popClose.addEventListener("click", closePopover);
+  window.addEventListener("scroll", closePopover, { passive: true });
+  window.addEventListener("resize", closePopover, { passive: true });
+
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && drawer.classList.contains("is-open")) {
-      closeDrawer();
+    if (ev.key === "Escape") {
+      if (popover && !popover.hidden) {
+        closePopover();
+      }
+      if (drawer.classList.contains("is-open")) {
+        closeDrawer();
+      }
     }
   });
 })();

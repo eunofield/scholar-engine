@@ -238,8 +238,15 @@ def _decorate_scholar_badges(
     def _repl_pending(m: re.Match[str]) -> str:
         nonlocal pending_count
         pending_count += 1
-        note = _escape_preserving_inline_tags(m.group(1))
-        return f'<span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：{note}</span>'
+        raw_note = html.unescape(m.group(1).strip())
+        note_html = _escape_preserving_inline_tags(m.group(1))
+        note_attr = html.escape(raw_note, quote=True)
+        return (
+            f'<button type="button" class="badge badge-pending is-pending-interactive" '
+            f'data-pending-note="{note_attr}" '
+            f'title="尚未入库本地底本 · 点击查看核验说明">'
+            f'待核验：{note_html} ⓘ</button>'
+        )
 
     def _repl_cite(m: re.Match[str]) -> str:
         nonlocal cite_count
@@ -598,9 +605,166 @@ _DRAWER_SCRIPT = r"""
 
   if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
   backdrop.addEventListener("click", closeDrawer);
+
+  // Floating Popover for [待核验] leads & Dual-Track Legend
+  const popover = document.getElementById("scholar-popover");
+  const popTitle = document.getElementById("popover-title");
+  const popBody = document.getElementById("popover-body");
+  const popClose = document.getElementById("popover-close");
+  const guideBtn = document.getElementById("guide-toggle-btn");
+  let popTrigger = null;
+
+  function closePopover() {
+    if (!popover || popover.hidden) return;
+    popover.hidden = true;
+    if (popTrigger && popTrigger.id === "guide-toggle-btn") {
+      popTrigger.setAttribute("aria-expanded", "false");
+    }
+    popTrigger = null;
+  }
+
+  function positionPopover(trigger) {
+    if (!popover || !trigger) return;
+    popover.hidden = false;
+    const rect = trigger.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    let top = rect.bottom + 8;
+    if (top + popRect.height > window.innerHeight - 12) {
+      const above = rect.top - popRect.height - 8;
+      if (above >= 12) top = above;
+    }
+    top = Math.max(12, Math.min(top, window.innerHeight - popRect.height - 12));
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - popRect.width - 12));
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.left = `${Math.round(left)}px`;
+  }
+
+  function openPendingPopover(noteText, trigger) {
+    if (!popover || !popTitle || !popBody) return;
+    if (!popover.hidden && popTrigger === trigger) {
+      closePopover();
+      return;
+    }
+    popTrigger = trigger;
+    popTitle.textContent = "为什么标为「待核验线索」？";
+    popBody.replaceChildren();
+
+    const clueBox = document.createElement("div");
+    clueBox.className = "popover-clue";
+    clueBox.textContent = noteText;
+    popBody.appendChild(clueBox);
+
+    const p1 = document.createElement("p");
+    p1.className = "popover-text";
+    p1.textContent =
+      "「待核验」并不表示文献本身存疑，而是说明其全文底本尚未导入当前本地语料库，程序尚未完成逐字比对，因此绝不冒充已核实引文（在公开在线 Demo 中，仍在版权保护期内的现当代期刊与专著亦保持此状态）。";
+    popBody.appendChild(p1);
+
+    const p2 = document.createElement("p");
+    p2.className = "popover-text popover-tip";
+    p2.textContent =
+      "本地研究时：将 PDF 放入 scholars/{id}/raw_drop/ 或连接 Zotero 7 本地 API / PhilArchive 入库，并运行 scholar topic-verify，即可转为绿色可点击锚点（支持右侧四层抽屉与 zotero:// 页码回跳）。";
+    popBody.appendChild(p2);
+
+    const actions = document.createElement("div");
+    actions.className = "popover-actions";
+    const copyClueBtn = document.createElement("button");
+    copyClueBtn.type = "button";
+    copyClueBtn.className = "drawer-copy-btn";
+    copyClueBtn.textContent = "复制检索线索";
+    copyClueBtn.addEventListener("click", () => {
+      const done = () => {
+        copyClueBtn.textContent = "已复制 ✓";
+        setTimeout(() => {
+          copyClueBtn.textContent = "复制检索线索";
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(noteText).then(done, () => fallbackCopy(noteText, done));
+      } else {
+        fallbackCopy(noteText, done);
+      }
+    });
+    actions.appendChild(copyClueBtn);
+    popBody.appendChild(actions);
+
+    positionPopover(trigger);
+  }
+
+  function openGuidePopover(trigger) {
+    if (!popover || !popTitle || !popBody) return;
+    if (!popover.hidden && popTrigger === trigger) {
+      closePopover();
+      return;
+    }
+    popTrigger = trigger;
+    if (guideBtn) guideBtn.setAttribute("aria-expanded", "true");
+    popTitle.textContent = "双轨核验徽章说明";
+    popBody.replaceChildren();
+
+    const rows = [
+      {
+        pillClass: "badge badge-cite",
+        pillText: "绿色胶囊 ↗",
+        desc: "已入库本地底本并锚定标准页码/期卷（覆盖古籍原典与公版期刊论文）；点击滑出右侧四层原文对照抽屉并一键复制短注 / Chicago / GB/T 7714。",
+      },
+      {
+        pillClass: "badge badge-pending",
+        pillText: "黄色徽章 ⓘ",
+        desc: "尚未入库本地底本的工作线索（或在公开演示中受版权保护的现当代期刊与专著）；点击查看原因并一键复制题录线索以便本地补库。",
+      },
+    ];
+    rows.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "popover-legend-row";
+      const badge = document.createElement("span");
+      badge.className = item.pillClass;
+      badge.textContent = item.pillText;
+      const desc = document.createElement("p");
+      desc.className = "popover-text";
+      desc.textContent = item.desc;
+      row.appendChild(badge);
+      row.appendChild(desc);
+      popBody.appendChild(row);
+    });
+
+    positionPopover(trigger);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const target = ev.target;
+    const citeTrigger = target && target.closest ? target.closest("[data-cite-ref]") : null;
+    if (citeTrigger) {
+      closePopover();
+      return;
+    }
+    const pendingBtn = target && target.closest ? target.closest("[data-pending-note]") : null;
+    if (pendingBtn) {
+      openPendingPopover(pendingBtn.getAttribute("data-pending-note") || "", pendingBtn);
+      return;
+    }
+    const gBtn = target && target.closest ? target.closest("#guide-toggle-btn") : null;
+    if (gBtn) {
+      openGuidePopover(gBtn);
+      return;
+    }
+    if (popover && !popover.hidden && target && !popover.contains(target)) {
+      closePopover();
+    }
+  });
+
+  if (popClose) popClose.addEventListener("click", closePopover);
+  window.addEventListener("scroll", closePopover, { passive: true });
+  window.addEventListener("resize", closePopover, { passive: true });
+
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && drawer.classList.contains("is-open")) {
-      closeDrawer();
+    if (ev.key === "Escape") {
+      if (popover && !popover.hidden) {
+        closePopover();
+      }
+      if (drawer.classList.contains("is-open")) {
+        closeDrawer();
+      }
     }
   });
 })();
@@ -873,6 +1037,29 @@ def render_markdown_to_html(
       color: var(--pending-fg);
       border-color: var(--pending-bd);
     }}
+    button.badge-pending.is-pending-interactive {{
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }}
+    button.badge-pending.is-pending-interactive:hover {{
+      background: #FDE9CB;
+      border-color: #D97706;
+    }}
+    button.badge-guide {{
+      cursor: pointer;
+      font-family: inherit;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border-color: var(--border);
+      font-weight: 600;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }}
+    button.badge-guide:hover {{
+      color: var(--accent);
+      border-color: var(--accent);
+    }}
     .badge-cite {{
       background: var(--cite-bg);
       color: var(--cite-fg);
@@ -901,6 +1088,87 @@ def render_markdown_to_html(
       border-top: 1px solid var(--border);
       font-size: var(--text-sm);
       color: var(--muted);
+    }}
+
+    /* Contextual Floating Popover */
+    .scholar-popover {{
+      position: fixed;
+      z-index: 1050;
+      width: min(390px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(19, 32, 27, 0.16);
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }}
+    .popover-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }}
+    .popover-title {{
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }}
+    .popover-close {{
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }}
+    .popover-close:hover {{
+      color: var(--ink);
+      border-color: var(--accent);
+    }}
+    .popover-clue {{
+      background: var(--pending-bg);
+      border: 1px solid var(--pending-bd);
+      color: var(--pending-fg);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }}
+    .popover-text {{
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 0.83rem;
+      max-width: none;
+    }}
+    .popover-tip {{
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+    }}
+    .popover-actions {{
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }}
+    .popover-legend-row {{
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      margin-bottom: 10px;
+    }}
+    .popover-legend-row:last-child {{
+      margin-bottom: 0;
     }}
 
     /* Slide-over Primary Source Verification Drawer */
@@ -1216,6 +1484,7 @@ def render_markdown_to_html(
         <div class="meta-stat">
           <span class="badge badge-cite">已核实锚点：{cite_count}</span>
           <span class="badge badge-pending">待核验线索：{pending_count}</span>
+          <button type="button" id="guide-toggle-btn" class="badge badge-guide" aria-expanded="false" aria-controls="scholar-popover">? 徽章说明</button>
         </div>
       </div>
       {body_html}
@@ -1223,6 +1492,14 @@ def render_markdown_to_html(
         源文件：<code>{html.escape(display_src)}</code> · 由 ScholarEngine v2.2 本地离线渲染（改稿请编辑原 Markdown 底稿）。
       </div>
     </main>
+  </div>
+
+  <div id="scholar-popover" class="scholar-popover" role="dialog" aria-labelledby="popover-title" hidden>
+    <div class="popover-head">
+      <span id="popover-title" class="popover-title"></span>
+      <button id="popover-close" type="button" class="popover-close" aria-label="关闭说明浮窗">✕</button>
+    </div>
+    <div id="popover-body"></div>
   </div>
 
   <div id="source-drawer-backdrop" class="drawer-backdrop" hidden></div>
