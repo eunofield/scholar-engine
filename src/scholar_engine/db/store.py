@@ -409,7 +409,10 @@ class CorpusStore:
             params.append(language)
         sql += " ORDER BY rank LIMIT ?"
         params.append(limit)
-        return [dict(r) for r in self.conn.execute(sql, params).fetchall()]
+        try:
+            return [dict(r) for r in self.conn.execute(sql, params).fetchall()]
+        except sqlite3.OperationalError:
+            return []
 
     def fetch_anchor_passages(
         self,

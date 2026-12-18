@@ -368,7 +368,7 @@ def cmd_topic_verify(
     base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
-    """Dual-track verifier: verifies cross-scholar [@work_key#anchor] quotes and lists [待核验: ...] leads."""
+    r"""Dual-track verifier: verifies cross-scholar \[@work_key#anchor] quotes and lists \[待核验: ...] leads."""
     scholar_list = [s.strip() for s in scholars.split(",") if s.strip()] if scholars else None
     report = verify_topic_draft(draft_path, base_dir=base_dir, scholars=scholar_list)
     if as_json:
