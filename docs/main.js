@@ -74,6 +74,7 @@
       cmd3_t: "HTML Render & Verify",
       footer_copy: "© 2026 Eunofield · ScholarEngine (MIT License)",
       footer_demo: "Ledger Demo",
+      footer_skill: "AI Protocol (SKILL.md)",
     },
   };
 
@@ -84,7 +85,7 @@
 
   const promptZh = document.getElementById("agent-prompt-text")?.textContent || "";
   const promptEn =
-    "Please read AGENTS.md and skills/scholar-research/SKILL.md in the eunofield/scholar-engine repository, clone and initialize ScholarEngine locally. When assisting with my philosophy or humanities research: start a problem ledger under vault/topics/, mark any unindexed citation as [待核验: ...], verify all indexed [@work_key#anchor] quotes with scholar fetch and scholar topic-verify before citing, and run scholar render after each update to produce an offline HTML reading page.";
+    "Please read AGENTS.md and skills/scholar-research/SKILL.md in https://github.com/eunofield/scholar-engine, clone and initialize ScholarEngine locally. When assisting with my philosophy or humanities research: start a problem ledger under vault/topics/, mark any unindexed citation as [待核验: ...], verify all indexed [@work_key#anchor] quotes with scholar fetch and scholar topic-verify before citing, and run scholar render after each update to produce an offline HTML reading page.";
 
   function applyLang(lang) {
     document.documentElement.lang = lang === "en" ? "en" : "zh-Hans";

@@ -8,6 +8,8 @@
   <meta property="og:title" content="ScholarEngine — Eunofield">
   <meta property="og:description" content="本地优先的原典语料库与引文核验工作台：支持跨思想家问题研究、标准边码对齐、双轨引文核验，以及离线学术阅读页导出。">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://scholar.eunofield.com">
+  <link rel="canonical" href="https://scholar.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -29,7 +31,7 @@
           <button type="button" class="lang-option is-active" data-lang="zh" aria-pressed="true">中文</button>
           <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <a class="nav-gh" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield ↗</a>
+        <a class="nav-gh" href="https://github.com/eunofield/scholar-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </div>
   </header>
@@ -88,7 +90,7 @@
             <span class="prompt-label" data-i18n="prompt_label">复制下面这段话，直接粘贴发给你的 AI 助手</span>
             <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
-          <pre id="agent-prompt-text" class="prompt-box">请阅读 eunofield/scholar-engine 仓库中的 AGENTS.md 与 skills/scholar-research/SKILL.md，在本机克隆并初始化 ScholarEngine 环境。以后协助我开展哲学或人文研究时：先为具体研究问题建立 vault/topics/ 台账；凡是尚未入库本地底本的出处一律标注为 [待核验: ...]，已入库底本必须通过 scholar fetch 与 scholar topic-verify 核验通过后再写入；每次更新台账后，顺手运行 scholar render 生成离线 HTML 阅读页发给我查阅。</pre>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/scholar-engine 中的 AGENTS.md 与 skills/scholar-research/SKILL.md，在本机克隆并初始化 ScholarEngine 环境。以后协助我开展哲学或人文研究时：先为具体研究问题建立 vault/topics/ 台账；凡是尚未入库本地底本的出处一律标注为 [待核验: ...]，已入库底本必须通过 scholar fetch 与 scholar topic-verify 核验通过后再写入；每次更新台账后，顺手运行 scholar render 生成离线 HTML 阅读页发给我查阅。</pre>
           <p class="prompt-hint" data-i18n="prompt_hint">提示：上面这段话直接告诉 AI 助手该遵守哪套研究规范，原样复制发给它即可。</p>
         </div>
 
@@ -207,9 +209,9 @@
                 <span data-i18n="cmd1_t">初始化与入库</span>
                 <button type="button" class="copy-btn" data-copy-target="cmd-init" data-i18n="btn_copy_short">复制</button>
               </div>
-              <pre id="cmd-init">gh repo clone eunofield/scholar-engine
+              <pre id="cmd-init">git clone https://github.com/eunofield/scholar-engine.git
 cd scholar-engine
-uv sync --dev
+uv sync --extra dev
 
 uv run scholar init kant
 uv run scholar ingest kant
@@ -253,6 +255,8 @@ uv run scholar compile plato \
       <span data-i18n="footer_copy">© 2026 Eunofield · ScholarEngine (MIT 开源)</span>
       <div class="footer-links">
         <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">查看台账示例</a>
+        <a href="https://github.com/eunofield/scholar-engine/blob/main/skills/scholar-research/SKILL.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_skill">AI 使用协议 (SKILL.md)</a>
+        <a href="https://github.com/eunofield/scholar-engine" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">eunofield.com</a>
       </div>
     </div>
