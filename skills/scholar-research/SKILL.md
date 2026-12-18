@@ -7,6 +7,15 @@ description: Primary-source philological research, scholar corpus onboarding, pa
 
 Use the `scholar` CLI (with `--json` for structured reads) for all corpus operations. Keep context minimal; read `references/` only when needed.
 
+## Mode 0: First-Run Companion Tool Probe & Interactive Recommendation
+
+Run once after cloning/initializing ScholarEngine (or whenever the user asks about Obsidian, Zotero, PDFs, or environment setup):
+
+1. Run `uv run scholar doctor --json` to inspect core tools (`python`, `uv`, `git`) and optional companions (`obsidian`, `zotero`, `mineru_pdf`, `semantic_vec`).
+2. Never assume the user already knows Obsidian or Zotero, and **never** install external apps silently.
+3. If `recommended_prompt_needed` is `true`, present an interactive multi-select / confirmation dialog (using the agent's native selection prompt if available, or a clear numbered checklist otherwise) summarizing what is already installed vs. optional in plain humanities language, and **always include an option to skip all and start researching right away** (since `scholar render` offline HTML and `raw_drop/` already work standalone).
+4. Configure only the items the user selects by following `references/onboarding-sop.md` (Section 4).
+
 ## Mode A: Scholar Onboarding (`配置学者 X`)
 
 1. Run `uv run scholar init {scholar_id} --json` to probe `registry/sources.yaml` (Tier 1/2) and local Zotero 7.

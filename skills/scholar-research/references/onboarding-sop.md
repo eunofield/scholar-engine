@@ -12,17 +12,28 @@
    - Add core philosophical terms and translation variants to `term_glossary`.
 3. **Collect Private Copyrighted Editions (Tier B)**
    - Inform the user which volumes lack open critical editions and ask them to drop PDFs or Markdown files into `scholars/{scholar_id}/raw_drop/`.
-4. **Zero-Jargon Zotero 7 Co-Setup (Optional)**
-   - **Principle**: Never assume the user knows what Zotero is, and never ask the user to look up ports or 8-character `zotero_item_key` IDs manually.
-   - **Branch A — User does not use Zotero and prefers plain folders**:
-     - Reassure them Zotero is completely optional; keep `raw_drop/` workflow and leave `zotero_item_key: null` without blocking onboarding.
-   - **Branch B — Zotero is installed on the machine (`zotero_local_api_available: false` or `true`)**:
-     - Check whether `/Applications/Zotero.app` (macOS) or local Zotero data directory exists.
-     - If `zotero_local_api_available` is `false`, ask the user to open Zotero and toggle one setting in plain words: *Zotero → Settings/Preferences → Advanced → check "Allow other applications on this computer to communicate with Zotero"*.
-     - Once the local API responds on `http://127.0.0.1:23119/api/users/0/`, the Agent queries `/collections` and `/items` directly to auto-discover `zotero_collection_name` and matching 8-character `zotero_item_key` values, then writes them into `manifest.yaml` automatically so `scholar fetch` and HTML drawers include 1-click `zotero://open-pdf/...?page=N` links.
-   - **Branch C — User has never used Zotero and wants to try it**:
-     - Briefly explain in plain language: Zotero is a free, open-source reference manager that turns your PDF library into clickable exact-page jumps inside ScholarEngine.
-     - Only after user confirmation, help install it (e.g., `brew install --cask zotero` on macOS or guiding download from `https://www.zotero.org/download/`), guide adding PDFs + toggling the Advanced local API checkbox, and then auto-configure `manifest.yaml` as in Branch B.
+4. **Zero-Jargon Companion Tools Co-Setup (Driven by `scholar doctor --json`)**
+   - **Principle**: Never assume the user knows what Obsidian, Zotero, MinerU, or vector embeddings are, and never ask the user to look up ports or 8-character `zotero_item_key` IDs manually. Always let the user skip everything and start immediately.
+   - **Interactive Recommendation Pattern** (after running `uv run scholar doctor --json`):
+     - Use the assistant's native multi-select question UI (or a clear numbered checklist) explaining each missing/unconfigured item in 1 plain sentence:
+       - **Obsidian**（免费双链知识库：直接打开 `vault/` 目录看笔记关系图谱；不装也能直接看网页版）
+       - **Zotero 7**（免费文献管理：支持从阅读抽屉一键跳回本地 PDF 具体页码；不装也能把 PDF 直接丢进 `raw_drop/`）
+       - **MinerU PDF 解析**（`uv sync --extra pdf`：仅在需要导入扫描版 PDF 专著/译本时安装）
+       - **本地跨语种语义检索**（`uv sync --extra vec`：可选增强，默认 FTS5 全文检索已开箱可用）
+       - **先都不装，直接开始研究**
+   - **Obsidian Co-Setup (3 Branches)**:
+     - **Branch A — User skips Obsidian**: Reassure them Obsidian is 100% optional; `scholar render` offline HTML pages cover daily reading and 4-layer citation inspection completely.
+     - **Branch B — Obsidian is installed (`installed: true`, `vault_initialized: false`)**: Give 1-sentence GUI guidance (*打开 Obsidian → 点击「打开本地仓库 / Open folder as vault」→ 选中项目内的 `vault` 文件夹*) and note that `vault/.obsidian/` is already `.gitignore`d and `[[wikilinks]]` + YAML Frontmatter work out of the box.
+     - **Branch C — User wants Obsidian installed from scratch**: Explain in 1 plain sentence what Obsidian adds (a free local Markdown vault for long-term cross-topic knowledge graphs), and only upon user confirmation assist installation (`brew install --cask obsidian` on macOS or `https://obsidian.md/download`), then complete Branch B.
+   - **Zotero 7 Co-Setup (3 Branches)**:
+     - **Branch A — User skips Zotero**: Keep `raw_drop/` workflow and leave `zotero_item_key: null` without blocking onboarding.
+     - **Branch B — Zotero is installed (`installed: true`, `local_api_ready: false` or `true`)**:
+       - If `local_api_ready` is `false`, ask the user to toggle one setting in plain words: *Zotero → Settings/Preferences → Advanced → check "Allow other applications on this computer to communicate with Zotero"*.
+       - Once `http://127.0.0.1:23119/api/users/0/` responds, the Agent queries `/collections` and `/items` directly to auto-discover `zotero_collection_name` and matching 8-character `zotero_item_key` values, then writes them into `manifest.yaml` automatically so `scholar fetch` and HTML drawers include 1-click `zotero://open-pdf/...?page=N` links.
+     - **Branch C — User has never used Zotero and wants to try it**:
+       - Explain in 1 plain sentence what Zotero adds, and only after user confirmation help install it (`brew install --cask zotero` on macOS or `https://www.zotero.org/download/`), guide toggling the Advanced local API checkbox, and auto-configure `manifest.yaml` as in Branch B.
+   - **MinerU (`pdf`) & Semantic (`vec`)**:
+     - Run `uv sync --extra pdf` or `uv sync --extra vec` only when explicitly selected by the user.
 5. **Ingest & Run QA Gate**
    - Run `uv run scholar ingest {scholar_id}` (add `--with-vec` if optional `vec` dependencies are installed).
    - Run `uv run scholar qa {scholar_id}` and inspect `scholars/{scholar_id}/qa_report.md`.

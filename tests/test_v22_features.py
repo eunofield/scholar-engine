@@ -392,3 +392,28 @@ def test_render_html_embeds_interactive_drawer_and_no_abs_paths(tmp_path: Path) 
     assert "min-height: 0;" in html_text
     assert "overscroll-behavior: contain;" in html_text
     assert "flex-shrink: 0;" in html_text
+
+
+def test_doctor_command_reports_core_and_companions(tmp_path: Path) -> None:
+    res = runner.invoke(app, ["doctor", "--base-dir", str(tmp_path), "--json"])
+    assert res.exit_code == 0, res.stdout
+    data = json.loads(res.stdout)
+
+    core_ids = {item["id"] for item in data["core"]}
+    assert {"python", "uv", "git"} == core_ids
+
+    comp_map = {item["id"]: item for item in data["companions"]}
+    assert {"obsidian", "zotero", "mineru_pdf", "semantic_vec"} == set(comp_map.keys())
+    for item in comp_map.values():
+        assert item["optional"] is True
+        assert item["summary_zh"]
+        assert item["summary_en"]
+        assert item["setup_hint_zh"]
+    assert comp_map["obsidian"]["vault_initialized"] is False
+
+    # Creating vault/.obsidian marks vault_initialized as True
+    (tmp_path / "vault" / ".obsidian").mkdir(parents=True)
+    res2 = runner.invoke(app, ["doctor", "--base-dir", str(tmp_path), "--json"])
+    assert res2.exit_code == 0
+    comp_map2 = {item["id"]: item for item in json.loads(res2.stdout)["companions"]}
+    assert comp_map2["obsidian"]["vault_initialized"] is True

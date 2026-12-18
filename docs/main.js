@@ -88,7 +88,7 @@
 
   const promptZh = document.getElementById("agent-prompt-text")?.textContent || "";
   const promptEn =
-    "Please read AGENTS.md and skills/scholar-research/SKILL.md in https://github.com/eunofield/scholar-engine, clone and initialize ScholarEngine locally. When assisting with my philosophy or humanities research: start a problem ledger under vault/topics/, mark any unindexed citation as [待核验: ...], verify all indexed [@work_key#anchor] quotes with scholar fetch and scholar topic-verify before citing, and run scholar render after each update to produce an offline HTML reading page.";
+    "Please read AGENTS.md and skills/scholar-research/SKILL.md in https://github.com/eunofield/scholar-engine, clone and initialize ScholarEngine locally, and run `uv run scholar doctor --json` to check core tools and optional companions (Obsidian, Zotero 7, PDF parser, cross-lingual search). Then use a plain-language multi-select prompt to tell me what is ready vs. optional (always allowing 'Skip all and start researching now') and set up only what I choose. When assisting with my philosophy or humanities research: start a problem ledger under vault/topics/, mark any unindexed citation as [待核验: ...], verify all indexed [@work_key#anchor] quotes with scholar fetch and scholar topic-verify before citing, and run scholar render after each update to produce an offline HTML reading page.";
 
   function applyLang(lang) {
     document.documentElement.lang = lang === "en" ? "en" : "zh-Hans";

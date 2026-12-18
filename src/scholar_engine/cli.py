@@ -13,6 +13,7 @@ from rich.table import Table
 
 from scholar_engine.config import resolve_scholar_dir
 from scholar_engine.db.store import CorpusStore
+from scholar_engine.pipeline.doctor import run_doctor
 from scholar_engine.pipeline.ingest import ingest_scholar
 from scholar_engine.pipeline.onboard import init_scholar
 from scholar_engine.pipeline.qa_gate import run_qa
@@ -44,6 +45,40 @@ def _open_store(scholar_id: str, base_dir: Path | None) -> CorpusStore:
         typer.echo(f"Error: corpus database not found at {db_path}. Run `scholar ingest {scholar_id}` first.", err=True)
         raise typer.Exit(code=1)
     return CorpusStore(db_path)
+
+
+@app.command("doctor")
+def cmd_doctor(
+    base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
+) -> None:
+    """Inspect core runtime and optional companion tools (Obsidian, Zotero, MinerU, vec)."""
+    report = run_doctor(base_dir=base_dir)
+    if as_json:
+        _emit(report, as_json=True)
+        return
+    core_table = Table(title="ScholarEngine Core Runtime")
+    core_table.add_column("Component")
+    core_table.add_column("Status")
+    core_table.add_column("Version / Path")
+    for item in report["core"]:
+        status = "[green]READY[/green]" if item["ready"] else "[red]MISSING[/red]"
+        core_table.add_row(item["name"], status, str(item["version_or_path"]))
+    console.print(core_table)
+
+    comp_table = Table(title="Optional Companion Tools")
+    comp_table.add_column("Tool")
+    comp_table.add_column("Status")
+    comp_table.add_column("Guidance")
+    for comp in report["companions"]:
+        if comp["ready"]:
+            status = "[green]READY[/green]"
+        elif comp["installed"]:
+            status = "[yellow]NEEDS SETUP[/yellow]"
+        else:
+            status = "[dim]NOT INSTALLED[/dim]"
+        comp_table.add_row(comp["name"], status, escape(comp["setup_hint_zh"]))
+    console.print(comp_table)
 
 
 @app.command("init")

@@ -42,6 +42,7 @@ uv run scholar qa plato
 
 | 命令 | 作用 | 示例 |
 | --- | --- | --- |
+| `scholar doctor` | 检测核心环境与可选配套工具状态（Obsidian / Zotero / PDF / 语义检索） | `uv run scholar doctor --json` |
 | `scholar init` | 初始化工作区与源探测 | `uv run scholar init plato --json` |
 | `scholar ingest` | 多适配器入库 + 零成本 ToC JSON | `uv run scholar ingest plato --work-key plato:euthyphro` |
 | `scholar qa` | 入库质检门禁与 `qa_report.md` | `uv run scholar qa plato` |
@@ -54,6 +55,15 @@ uv run scholar qa plato
 | `scholar cross-search` | 跨学者联合检索（支持 `--work-key` 与 `--category`） | `uv run scholar cross-search "Kausalität" --category core_treatise` |
 | `scholar topic-verify` | 跨学者双轨核验（引证 + `[待核验]` 线索） | `uv run scholar topic-verify vault/topics/what-is-causality/ledger.md` |
 | `scholar render` | 渲染含四层原文抽屉、5 种引文切换与待核验浮窗的离线 HTML | `uv run scholar render vault/topics/what-is-causality/ledger.md` |
+
+## 配套工具自动检测与 AI 弹窗推荐（Obsidian / Zotero 7 等）
+
+无论你之前是否了解 **Obsidian**、**Zotero** 或 **MinerU**，都不影响直接使用 ScholarEngine：
+1. 首次初始化后，AI 助手会自动运行 `uv run scholar doctor --json` 检查本机环境与配套工具状态。
+2. AI 助手会用通俗的弹窗多选（或编号清单）告知你当前电脑已装好什么、还可选配什么，并始终保留**「先都不装，直接开始研究」**选项：
+   - **Obsidian（可选）**：免费本地双链知识图谱软件；若你选择启用，AI 会指导你在软件里选中项目的 `vault/` 文件夹直接打开长程知识网络（不装也完全不影响用浏览器打开 `scholar render` 生成的离线阅读网页）。
+   - **Zotero 7（可选）**：免费开源文献管理软件；支持从抽屉一键跳回本地 PDF 原文页码。
+   - **MinerU PDF 解析（`uv sync --extra pdf`）** / **跨语种语义检索（`uv sync --extra vec`）**：按需勾选，由 AI 代为执行安装。
 
 ## Zotero 7 本地联动配置指南（可选 · AI 助手可代配）
 

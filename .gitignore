@@ -23,6 +23,7 @@ scholars/*/*.db-shm
 
 # Generated offline HTML reader views (regenerable via `scholar render`)
 vault/**/*.html
+vault/.obsidian/
 
 # OS
 .DS_Store
