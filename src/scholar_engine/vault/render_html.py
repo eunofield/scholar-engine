@@ -514,6 +514,7 @@ _DRAWER_SCRIPT = r"""
 
     renderCiteBox();
     renderDrawerBody();
+    bodyEl.scrollTop = 0;
 
     backdrop.hidden = false;
     drawer.setAttribute("aria-hidden", "false");
@@ -918,7 +919,11 @@ def render_markdown_to_html(
       position: fixed;
       top: 0;
       right: 0;
+      bottom: 0;
+      height: 100vh;
       height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
       width: min(540px, 94vw);
       background: var(--surface);
       border-left: 1px solid var(--border);
@@ -933,6 +938,7 @@ def render_markdown_to_html(
       transform: translateX(0);
     }}
     .drawer-header {{
+      flex-shrink: 0;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -989,6 +995,7 @@ def render_markdown_to_html(
       border-color: var(--accent);
     }}
     .drawer-cite-bar {{
+      flex-shrink: 0;
       padding: 12px 20px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
@@ -1041,6 +1048,7 @@ def render_markdown_to_html(
       overflow-wrap: anywhere;
     }}
     .drawer-layer-bar {{
+      flex-shrink: 0;
       padding: 10px 20px;
       border-bottom: 1px solid var(--border);
       background: var(--surface-subtle);
@@ -1056,14 +1064,18 @@ def render_markdown_to_html(
       margin-right: 4px;
     }}
     .drawer-body {{
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 16px 20px 28px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }}
     .ed-card {{
+      flex-shrink: 0;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface);

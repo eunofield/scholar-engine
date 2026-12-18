@@ -340,3 +340,7 @@ def test_render_html_embeds_interactive_drawer_and_no_abs_paths(tmp_path: Path) 
     assert len(ed_map["burnet-grc"]["notes"]["apparatus"]) >= 1
     assert len(ed_map["sample-zh"]["notes"]["translator"]) >= 1
     assert ed_map["sample-zh"]["locator_uri"] == "zotero://select/library/items/PLATO001"
+    # Regression guard for flex drawer vertical scrolling
+    assert "min-height: 0;" in html_text
+    assert "overscroll-behavior: contain;" in html_text
+    assert "flex-shrink: 0;" in html_text
