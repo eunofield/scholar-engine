@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarEngine — 让 AI 协作人文研究每一处引文都可核实</title>
+  <meta name="description" content="免费开源、本地优先的人文与哲学原典研究工作台：将多语种原典与注疏收入本地数据库，用标准边码精确对齐、自动核验直接引文，并生成离线研究台账网页。">
+  <meta property="og:title" content="ScholarEngine — Eunofield">
+  <meta property="og:description" content="本地优先的原典语料库与引文核验工作台：支持跨思想家问题研究、标准边码对齐、双轨引文核验，以及离线学术阅读页导出。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-group" aria-label="ScholarEngine home">
+        <img class="brand-icon" src="./favicon.svg" alt="" width="26" height="26">
+        <span class="wordmark">ScholarEngine</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#howto" data-i18n="nav_howto">怎么用</a>
+        <a href="#sources" data-i18n="nav_sources">支持哪些原典</a>
+        <a href="#features" data-i18n="nav_features">研究与核验体验</a>
+        <a href="#developers" data-i18n="nav_developers">开发者参考</a>
+      </nav>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-option is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="nav-gh" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-kicker" data-i18n="hero_kicker">免费开源 · 本地优先 · 拒绝伪造引文</span>
+          <h1 class="hero-title" data-i18n="hero_title">让 AI 协作人文研究，每一处原典引文都清晰可核。</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            把古希腊语、德语、汉籍与现代文献收入本地 SQLite 语料库，按斯特方页码、贝克尔页码、康德 A/B 版等标准边码精确对齐；支持跨思想家问题研究，自动区分「已机器核验的原典锚点」与「待核验线索」，并一键生成离线阅读网页。
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="cta_demo">先看台账网页示例 ↗</a>
+            <a class="btn btn-secondary" href="#howto" data-i18n="cta_howto">30 秒开始使用</a>
+          </div>
+        </div>
+
+        <a class="preview-shell" href="./demo.html" target="_blank" rel="noopener noreferrer" aria-label="Open rendered ledger demo">
+          <div class="preview-bar">
+            <span class="preview-dots"><span></span><span></span><span></span></span>
+            <span data-i18n="preview_label">离线研究台账示例 · 点击浏览完整阅读页</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-q" data-i18n="mock_q">研究问题：什么是因果关系 / 如何理解因果关系？</div>
+            <div class="preview-row">
+              <div><span class="badge-verified">✓ @plato:euthyphro#5d</span> <span data-i18n="mock_r1">原典入库后由程序逐字比对，边码与引文自动核验通过。</span></div>
+              <div class="preview-meta" data-i18n="mock_m1">希腊原文 + 中文译本并行对照 · 保留作者注与译者注分层</div>
+            </div>
+            <div class="preview-row">
+              <div><span class="badge-pending">⚠ 待核验</span> <span data-i18n="mock_r2">康德《纯粹理性批判》第二类比 A189/B232–A211/B256</span></div>
+              <div class="preview-meta" data-i18n="mock_m2">尚未入库本地底本时明确标为线索，绝不冒充已核实引文</div>
+            </div>
+          </div>
+          <div class="preview-footer">
+            <span data-i18n="preview_footer_l">双轨核验 · 离线可读 · 兼容 Obsidian</span>
+            <span data-i18n="preview_footer_r">点此查看示例 ↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="howto" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="howto_eyebrow">零基础使用指南</p>
+          <h2 class="section-title" data-i18n="howto_title">不需要懂代码：把下面这段话发给你的 AI 助手就行</h2>
+          <p class="section-lead" data-i18n="howto_lead">
+            只要你平时使用的是能够读写电脑文件的 AI 助手（例如 Antigravity、Claude Code、Cursor、Codex 等），你不需要自己配置环境或记命令行。把下方的话发给它，它就会按内置规范替你建库、核验引文并渲染阅读网页。
+          </p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-label" data-i18n="prompt_label">复制下面这段话，直接粘贴发给你的 AI 助手</span>
+            <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
+          </div>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 eunofield/scholar-engine 仓库中的 AGENTS.md 与 skills/scholar-research/SKILL.md，在本机克隆并初始化 ScholarEngine 环境。以后协助我开展哲学或人文研究时：先为具体研究问题建立 vault/topics/ 台账；凡是尚未入库本地底本的出处一律标注为 [待核验: ...]，已入库底本必须通过 scholar fetch 与 scholar topic-verify 核验通过后再写入；每次更新台账后，顺手运行 scholar render 生成离线 HTML 阅读页发给我查阅。</pre>
+          <p class="prompt-hint" data-i18n="prompt_hint">提示：上面这段话直接告诉 AI 助手该遵守哪套研究规范，原样复制发给它即可。</p>
+        </div>
+
+        <div class="steps-row">
+          <div class="step-card">
+            <div class="step-num" data-i18n="step1_num">第 1 步</div>
+            <div class="step-title" data-i18n="step1_title">先立问题台账，不必先攒齐所有书</div>
+            <p class="step-desc" data-i18n="step1_desc">围绕一个具体问题（例如“什么是因果关系”）拆解子问题与各派立场，未入库出处自动标为“待核验”。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num" data-i18n="step2_num">第 2 步</div>
+            <div class="step-title" data-i18n="step2_title">按需导入原典，边码自动对齐核验</div>
+            <p class="step-desc" data-i18n="step2_desc">陆续导入 TEI-XML、汉籍 KRP、Zotero 文献或 PDF，程序自动按标准边码检索并逐字核对直接引文。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num" data-i18n="step3_num">第 3 步</div>
+            <div class="step-title" data-i18n="step3_title">离线网页轻阅读，Obsidian 随时无缝衔接</div>
+            <p class="step-desc" data-i18n="step3_desc">日常直接双击离线 HTML 网页舒心查阅；底层全部是纯 Markdown 与双链，随时可用 Obsidian 打开管理。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" class="section section-bordered">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="sources_eyebrow">多源原典接入</p>
+          <h2 class="section-title" data-i18n="sources_title">主流人文开源语料与本地文献，统一收进一个标准库</h2>
+          <p class="section-lead" data-i18n="sources_lead">
+            每部原典都保留原文、标准边码与分层注疏（作者注、校勘注、编者注、译者注），不再把宝贵的页边码和脚注揉成一团乱码。
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <span class="card-badge">TEI-XML</span>
+            <h3 data-i18n="src1_t">欧美古典与德法哲开源语料</h3>
+            <p data-i18n="src1_d">原生解析 Perseus、First1KGreek、DTA 等标准 TEI-XML，直接提取斯特方页码、贝克尔页码、康德 A/B 版与里程碑锚点。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">Kanripo KRP</span>
+            <h3 data-i18n="src2_t">中文古籍与传统注疏</h3>
+            <p data-i18n="src2_d">解析汉籍 KRP 文本结构，完整保留卷次、章节与传统夹注，繁简异体字检索自动规范化。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">MinerU PDF</span>
+            <h3 data-i18n="src3_t">扫描版 PDF 人文后处理</h3>
+            <p data-i18n="src3_d">清理页眉页脚与跨页连字符断词，识别边码标记并将底部脚注单独拆入注疏表，避免污染正文段落。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">Zotero 7 API</span>
+            <h3 data-i18n="src4_t">本地 Zotero 文献库直连</h3>
+            <p data-i18n="src4_d">通过 Zotero 7 本地接口同步题录与附件，自动生成 zotero:// 精确页码回跳链接。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">Markdown</span>
+            <h3 data-i18n="src5_t">个人译稿与整理底本</h3>
+            <p data-i18n="src5_d">直接导入自己整理的 Markdown 译本或讲义，按锚点与外文原典形成并行对照视图。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">PhilArchive</span>
+            <h3 data-i18n="src6_t">当代哲学开放论文发现</h3>
+            <p data-i18n="src6_d">内置 PhilArchive OAI-PMH 检索适配器，方便在整理问题台账时快速补充当代研究线索。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section section-bordered section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="feat_eyebrow">研究与核验体验</p>
+          <h2 class="section-title" data-i18n="feat_title">把“严格学术核验”做成顺手可用的日常工具</h2>
+        </div>
+
+        <div class="cards-grid-2">
+          <article class="card">
+            <span class="card-badge" data-i18n="feat1_b">双轨引文核验</span>
+            <h3 data-i18n="feat1_t">已核实原典与待核验线索泾渭分明</h3>
+            <p data-i18n="feat1_d">草稿里凡是写成 [@work_key#anchor] 的引文都必须经程序在本地数据库中逐字比对通过；尚未入库的二手记忆或线索则强制标为 [待核验: ...]，杜绝混水摸鱼。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge" data-i18n="feat2_b">跨学者联合检索</span>
+            <h3 data-i18n="feat2_t">从“某个哲学问题”出发，串联多位思想家</h3>
+            <p data-i18n="feat2_d">既支持按单一思想家精读，也支持用 cross-search 在亚里士多德、休谟、康德等多个本地语料库之间联合检索并汇总进同一份研究台账。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge" data-i18n="feat3_b">离线杂志风阅读页</span>
+            <h3 data-i18n="feat3_t">双击浏览器就能读，不依赖任何云端服务</h3>
+            <p data-i18n="feat3_d">一条命令将 Markdown 台账渲染为自带左侧目录、核验徽章统计与清雅排版的单文件 HTML，在电脑上双击即可安静阅读或打印。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge" data-i18n="feat4_b">Obsidian 原生兼容</span>
+            <h3 data-i18n="feat4_t">纯文本资产永远留在你自己的硬盘里</h3>
+            <p data-i18n="feat4_d">所有研究笔记均以标准 YAML Frontmatter 与 [[双链]] 存放在 vault/ 目录，随时可用 Obsidian 打开做长程知识网络管理，零平台锁定。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="developers" class="section section-bordered">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="dev_eyebrow">可选 · 开发者参考</p>
+          <h2 class="section-title" data-i18n="dev_title">普通研究者无需查看：手动命令行用法</h2>
+          <p class="section-lead" data-i18n="dev_lead">
+            如果你已经按上方「零基础使用指南」把那段话发给了 AI 助手，下面这部分可以完全忽略。以下仅提供给习惯在终端中直接运行 CLI 的技术人员参考。
+          </p>
+        </div>
+
+        <details class="dev-details">
+          <summary class="dev-summary" data-i18n="dev_toggle">展开查看命令行示例（仅技术人员需要）</summary>
+          <div class="code-grid">
+            <div class="code-card">
+              <div class="code-card-head">
+                <span data-i18n="cmd1_t">初始化与入库</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-init" data-i18n="btn_copy_short">复制</button>
+              </div>
+              <pre id="cmd-init">gh repo clone eunofield/scholar-engine
+cd scholar-engine
+uv sync --dev
+
+uv run scholar init kant
+uv run scholar ingest kant
+uv run scholar qa kant</pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-card-head">
+                <span data-i18n="cmd2_t">问题台账与跨库检索</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-topic" data-i18n="btn_copy_short">复制</button>
+              </div>
+              <pre id="cmd-topic">uv run scholar topic-init what-is-causality \
+  -q "什么是因果关系？" \
+  --scholars aristotle,hume,kant
+
+uv run scholar cross-search "Kausalität"
+uv run scholar topic-verify \
+  vault/topics/what-is-causality/ledger.md</pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-card-head">
+                <span data-i18n="cmd3_t">离线 HTML 渲染与核验</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-render" data-i18n="btn_copy_short">复制</button>
+              </div>
+              <pre id="cmd-render">uv run scholar render \
+  vault/topics/what-is-causality/ledger.md
+
+uv run scholar verify plato draft.md
+uv run scholar compile plato \
+  --topic piety --from draft.md</pre>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer_copy">© 2026 Eunofield · ScholarEngine (MIT 开源)</span>
+      <div class="footer-links">
+        <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">查看台账示例</a>
+        <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">eunofield.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+</html>

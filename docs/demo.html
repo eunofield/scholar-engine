@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>什么是因果关系 / 如何理解因果关系？ — ScholarEngine 精读视图</title>
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --ink: #222220;
+      --muted: #66635B;
+      --border: #E7E2D8;
+      --accent: #2F5D50;
+      --pending-bg: #FEF5E7;
+      --pending-fg: #9A5B13;
+      --pending-bd: #F3D19E;
+      --cite-bg: #EAF4F0;
+      --cite-fg: #1F5B48;
+      --cite-bd: #B9DEC9;
+      --wiki-bg: #EEF2FF;
+      --wiki-fg: #3730A3;
+      --wiki-bd: #C7D2FE;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      line-height: 1.78;
+      font-size: 16px;
+    }
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 36px;
+      padding: 36px 28px 72px;
+    }
+    .sidebar {
+      position: sticky;
+      top: 28px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 16px;
+    }
+    .sidebar-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+    .toc-link:hover {
+      background: var(--bg);
+      color: var(--accent);
+    }
+    .toc-l3 { padding-left: 18px; font-size: 13px; }
+    .article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 48px;
+      box-shadow: 0 4px 20px rgba(34, 34, 32, 0.03);
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .meta-stat {
+      margin-left: auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 30px;
+      line-height: 1.35;
+      margin: 0 0 22px;
+      color: #161614;
+    }
+    h2 {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 21px;
+      margin: 34px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 10px;
+    }
+    p { margin: 0 0 14px; }
+    blockquote {
+      margin: 16px 0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 0 8px 8px 0;
+      font-size: 14.5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 24px;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #F4F1EA;
+      font-weight: 600;
+      color: #2B2A27;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: #FCFBFA; }
+    ul, ol { padding-left: 22px; margin: 10px 0 16px; }
+    li { margin-bottom: 8px; }
+    li.task-item { list-style: none; margin-left: -18px; }
+    .chk { color: var(--accent); margin-right: 6px; font-weight: 700; }
+    code {
+      background: #F2EFE9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+      vertical-align: baseline;
+    }
+    .badge-pending {
+      background: var(--pending-bg);
+      color: var(--pending-fg);
+      border-color: var(--pending-bd);
+    }
+    .badge-cite {
+      background: var(--cite-bg);
+      color: var(--cite-fg);
+      border-color: var(--cite-bd);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    .badge-wiki {
+      background: var(--wiki-bg);
+      color: var(--wiki-fg);
+      border-color: var(--wiki-bd);
+      font-weight: 500;
+    }
+    .footer-note {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 18px 14px 48px; }
+      .sidebar { position: static; }
+      .article { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">目录导航</div>
+      <a class="toc-link toc-l2" href="#sec-2">1. 核心问题与子问题拆解</a>
+<a class="toc-link toc-l2" href="#sec-3">2. 跨思想家与核心流派立场对照</a>
+<a class="toc-link toc-l2" href="#sec-4">3. 论证张力与待查文献清单</a>
+<a class="toc-link toc-l2" href="#sec-5">4. 写作提纲与草稿</a>
+<a class="toc-link toc-l2" href="#sec-6">关联学者</a>
+    </aside>
+    <main class="article">
+      <div class="meta-bar">
+        <span class="meta-pill">ScholarEngine 精读页</span>
+        <span class="meta-pill">状态：active</span>
+        <span class="meta-pill">aristotle</span><span class="meta-pill">hume</span><span class="meta-pill">kant</span><span class="meta-pill">lewis</span><span class="meta-pill">woodward</span>
+        <div class="meta-stat">
+          <span class="badge badge-cite">已核实锚点：0</span>
+          <span class="badge badge-pending">待核验线索：7</span>
+        </div>
+      </div>
+      <h1 id="sec-1">研究问题：什么是因果关系 / 如何理解因果关系？</h1>
+<h2 id="sec-2">1. 核心问题与子问题拆解</h2>
+<ul>
+<li><strong>主问题</strong>：什么是因果关系？我们应当从什么层面理解“A 导致 B”？</li>
+<li><strong>子问题 1（本体论定位）</strong>：因果究竟是世界中的实在联系（真实产生过程、因果力量或守恒量传递），还是事件之间的规则伴随、反事实依赖，抑或是认识主体的先验结构？</li>
+<li><strong>子问题 2（结构与机制）</strong>：因果概念背后是否存在统一的单一说明（例如都能归结为反事实依赖或规律伴随），还是存在多种彼此不可还原的因果类型（如差额制造与物理生产过程）？</li>
+<li><strong>子问题 3（划界问题）</strong>：因果关系与其他“决定/依赖关系”（逻辑蕴涵、数学决定、构成/组成、随附、形而上学奠基）的根本边界在哪里？</li>
+<li><strong>子问题 4（认识与干预）</strong>：我们如何区分“真正的因果”与“共同原因导致的虚假相关”？干预与操纵在界定因果时是否会陷入循环？</li>
+</ul>
+<h2 id="sec-3">2. 跨思想家与核心流派立场对照</h2>
+<blockquote>
+<p>注：当前尚未在本地入库下列原典文本，所有经典出处均标注为“待核验”线索，待对应底本入库后再替换为机器核验锚点。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>思想家 / 流派</th>
+<th>核心立场</th>
+<th>关键论证与待核实原典线索</th>
+<th>核心难题 / 张力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>亚里士多德</strong>（四因说）</td>
+<td>因果即对“为何如此”（τὸ διὰ τί）的四种解释性根源：质料因、形式因、动力因、目的因。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：亚里士多德《物理学》第二卷第3章 194b16–195b30；《形而上学》第五卷第2章 1013a24–1014a25</span></td>
+<td>四因把“构成/结构解释”与现代意义上的“历时动力因果”并置，现代哲学通常只把动力因视作狭义因果。</td>
+</tr>
+<tr>
+<td><strong>休谟</strong>（规则论）</td>
+<td>经验中并无“必然联系”的印象，因果可分析为：时空邻接、时间先后、恒常联结（或反事实雏形）。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：休谟《人性论》第一卷第三部分第2、14节；《人类理智研究》第七节第2部分</span></td>
+<td>难以区分“真因果”与“规律性虚假相关”（如气压计下降与风暴、昼夜交替），也难以说明只发生一次的个别因果事件。</td>
+</tr>
+<tr>
+<td><strong>康德</strong>（先验范畴）</td>
+<td>因果性不是从经验归纳出的习惯，而是使客观时间序列得以可能的纯粹知性范畴（“一切变化都按照原因和结果的联结律发生”）。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：康德《纯粹理性批判》第二类比 A189/B232–A211/B256</span></td>
+<td>回答了经验中因果律的先验有效性，但将因果限定于现象界，在面对现代非决定论（如量子统计情形）时也需要重新加以说明。</td>
+</tr>
+<tr>
+<td><strong>大卫·刘易斯</strong>（反事实理论）</td>
+<td>因果核心在于“差额制造”：若无原因事件 $c$，结果事件 $e$ 便不会发生；通过因果链的传递闭包处理先占。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：David Lewis, &quot;Causation&quot; (1973), Journal of Philosophy 70: 556–567；&quot;Causation as Influence&quot; (2000)</span></td>
+<td>面临**先占（preemption）<strong>与</strong>过度决定（overdetermination）**反例（如两块石头同时砸碎玻璃），以及不作为因果的边界问题。</td>
+</tr>
+<tr>
+<td><strong>萨蒙 / 道威</strong>（过程-传递理论）</td>
+<td>因果是物理过程中的“标记传递”或“守恒量（能量、动量）的交换”，属于强调实际产生过程的实在论进路。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：Wesley Salmon (1984) &lt;em&gt;Scientific Explanation and the Causal Structure of the World&lt;/em&gt;; Phil Dowe (2000) &lt;em&gt;Physical Causation&lt;/em&gt;</span></td>
+<td>难以处理“缺失/不作为因果”（如未浇水导致植物枯死没有能量传递），且偏向微观物理学，较难覆盖社会与心理因果。</td>
+</tr>
+<tr>
+<td><strong>伍德沃德</strong>（干预主义）</td>
+<td>$X$ 是 $Y$ 的原因，当且仅当存在对 $X$ 的理想干预，使得在保持其他变量不变的情况下 $Y$ 的值或其概率分布发生系统改变。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：James Woodward (2003) &lt;em&gt;Making Things Happen&lt;/em&gt;, Ch. 2–3</span></td>
+<td>高度贴合科学实验与因果图模型（Pearl），但“理想干预”本身包含因果概念，属于不求彻底还原的概念阐明，而不是完全的还原定义。</td>
+</tr>
+<tr>
+<td><strong>因果多元主义 / 奠基与决定</strong></td>
+<td>因果概念至少包含“依赖/差额制造”与“生产/机制”两条线索；且需要与非因果的决定关系（如形而上学奠基 grounding、构成关系）明确区分。</td>
+<td><span class="badge badge-pending" title="尚未入库本地底本，待补核">待核验：Ned Hall (2004) &quot;Two Concepts of Causation&quot;; Kit Fine / Jonathan Schaffer 关于 grounding 与 causation 异同的讨论</span></td>
+<td>如何在承认多种因果概念的同时，保持因果作为一个统一研究主题的理论约束力。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-4">3. 论证张力与待查文献清单</h2>
+<ul>
+<li class="task-item"><span class="chk">☐</span> <strong>张力 A（差额制造 vs. 物理生产）</strong>：反事实/干预主义能解释“未浇水导致花死”，却在先占反例上吃力；物理过程论能顺应直觉地处理先占反例，却解释不了“不作为”。</li>
+<li class="task-item"><span class="chk">☐</span> <strong>张力 B（因果 vs. 非因果决定）</strong>：例如分子平均动能与温度之间的微观构成、自然属性对道德属性的随附，以及集合成员对集合的本体依赖——这些关系同样会表现出反事实协变，却不属于时间先后上的因果作用。如何给出清晰的划界标准？</li>
+<li class="task-item"><span class="chk">☐</span> <strong>优先可补齐的开源原典（无需本地 PDF）</strong>：
+<ul>
+<li class="task-item"><span class="chk">☐</span> Perseus 开源古希腊语 TEI-XML：亚里士多德《物理学》194b、《形而上学》1013a</li>
+<li class="task-item"><span class="chk">☐</span> DTA 开源德语 TEI-XML：康德《纯粹理性批判》第二类比 A189/B232</li>
+<li class="task-item"><span class="chk">☐</span> PhilArchive OAI-PMH 开放论文：检索 <code>causation</code>, <code>counterfactual</code>, <code>interventionism</code>, <code>grounding</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="sec-5">4. 写作提纲与草稿</h2>
+<ul>
+<li>草稿目录：<code>vault/topics/what-is-causality/drafts/</code></li>
+<li>建议写作推进路径：
+<ol>
+<li>从日常与科学直觉切入，说明为什么“A 导致 B”不能简单等同于“A 在 B 之前且经常一起出现”（休谟起点）。</li>
+<li>对比两条现代主要进路：<strong>依赖进路</strong>（反事实理论与干预主义）与<strong>生产进路</strong>（过程理论与机制说明），展示各自的反例与互补性。</li>
+<li>划清<strong>因果关系</strong>与<strong>非因果决定关系</strong>（组成、随附、奠基、逻辑蕴涵）的边界。</li>
+<li>整理出一套区分本体论、概念分析与经验识别的多层次说明框架。</li>
+</ol>
+</li>
+</ul>
+<h2 id="sec-6">关联学者</h2>
+<ul>
+<li><span class="badge badge-wiki">aristotle</span></li>
+<li><span class="badge badge-wiki">hume</span></li>
+<li><span class="badge badge-wiki">kant</span></li>
+<li><span class="badge badge-wiki">lewis</span></li>
+<li><span class="badge badge-wiki">woodward</span></li>
+</ul>
+
+      <div class="footer-note">
+        源文件：<code>vault/topics/what-is-causality/ledger.md</code> · 由 ScholarEngine v2.1 本地离线渲染（改稿请编辑原 Markdown 底稿）。
+      </div>
+    </main>
+  </div>
+</body>
+</html>
