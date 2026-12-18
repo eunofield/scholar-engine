@@ -31,6 +31,7 @@ class WorkRecord:
     zotero_item_key: str | None = None
     work_category: str = "core_treatise"
     work_priority: int = 100
+    biblio_json: str | None = None
 
 
 @dataclass(slots=True)
@@ -104,6 +105,8 @@ class CorpusStore:
             self.conn.execute(
                 "ALTER TABLE works ADD COLUMN work_priority INTEGER NOT NULL DEFAULT 100"
             )
+        if "biblio_json" not in cols:
+            self.conn.execute("ALTER TABLE works ADD COLUMN biblio_json TEXT")
 
     def close(self) -> None:
         self.conn.close()
@@ -138,8 +141,8 @@ class CorpusStore:
                     work_id, scholar_id, work_key, title_orig, title_zh,
                     edition_id, edition_tier, language, citation_scheme,
                     source_type, source_uri, zotero_item_key,
-                    work_category, work_priority
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    work_category, work_priority, biblio_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     work.work_id,
@@ -156,6 +159,7 @@ class CorpusStore:
                     work.zotero_item_key,
                     work.work_category,
                     int(work.work_priority),
+                    work.biblio_json,
                 ),
             )
 
@@ -496,6 +500,7 @@ class CorpusStore:
                 w.citation_scheme,
                 w.work_category,
                 w.work_priority,
+                w.biblio_json,
                 w.title_orig,
                 w.title_zh,
                 p.seq_num
@@ -559,6 +564,16 @@ class CorpusStore:
                     nd = dict(nr)
                     notes_by_layer.setdefault(nd["note_layer"], []).append(nd)
 
+            raw_biblio = ed_matches[0].get("biblio_json")
+            biblio_obj: dict[str, Any] | None = None
+            if raw_biblio:
+                try:
+                    parsed_b = json.loads(raw_biblio)
+                    if isinstance(parsed_b, dict):
+                        biblio_obj = parsed_b
+                except Exception:
+                    biblio_obj = None
+
             results.append(
                 {
                     "work_id": work_id,
@@ -569,6 +584,7 @@ class CorpusStore:
                     "citation_scheme": ed_matches[0]["citation_scheme"],
                     "work_category": ed_matches[0]["work_category"],
                     "work_priority": ed_matches[0]["work_priority"],
+                    "biblio": biblio_obj,
                     "title_orig": ed_matches[0]["title_orig"],
                     "title_zh": ed_matches[0]["title_zh"],
                     "matched_anchor": ed_matches[0]["canonical_anchor"],

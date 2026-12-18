@@ -40,8 +40,12 @@ def test_citation_formatter_variants_and_fetch(tmp_path: Path) -> None:
         language="grc",
     )
     assert plato_cites["short"] == "Plato, Euthyph. 5d"
-    assert "Plato, Εὐθύφρων (burnet-grc), 5d." == plato_cites["chicago"]
-    assert "柏拉图. 游叙弗伦篇[M]. (burnet-grc): 5d." == plato_cites["gbt7714"]
+    assert plato_cites["zh_humanities"] == "[古希腊] 柏拉图：《游叙弗伦篇》，5d。"
+    assert plato_cites["chicago"] == "Plato, Εὐθύφρων, 5d."
+    assert plato_cites["gbt7714"] == "柏拉图. 游叙弗伦篇[M]: 5d."
+    assert "@book{" in plato_cites["bibtex"]
+    assert "burnet-grc" not in plato_cites["chicago"]
+    assert "burnet-grc" not in plato_cites["gbt7714"]
 
     kant_cites = format_citations(
         "kant",
@@ -52,10 +56,13 @@ def test_citation_formatter_variants_and_fetch(tmp_path: Path) -> None:
         edition_id="aa-de",
         citation_scheme="aa",
         language="de",
+        biblio={"place": "Riga", "publisher": "Johann Friedrich Hartknoch", "year": "1787"},
     )
     assert kant_cites["short"] == "Kant, KrV B232"
-    assert "Immanuel Kant" in kant_cites["chicago"]
-    assert "康德. 纯粹理性批判[M]." in kant_cites["gbt7714"]
+    assert kant_cites["zh_humanities"] == "[德] 康德：《纯粹理性批判》，Riga：Johann Friedrich Hartknoch，1787年，B232。"
+    assert kant_cites["chicago"] == "Immanuel Kant, Kritik der reinen Vernunft (Riga: Johann Friedrich Hartknoch, 1787), B232."
+    assert kant_cites["gbt7714"] == "康德. 纯粹理性批判[M]. Riga: Johann Friedrich Hartknoch, 1787: B232."
+    assert "aa-de" not in kant_cites["chicago"]
 
     zh_cites = format_citations(
         "confucius",
@@ -68,7 +75,8 @@ def test_citation_formatter_variants_and_fetch(tmp_path: Path) -> None:
         language="lzh",
     )
     assert zh_cites["short"] == "《论语》1.1"
-    assert "孔子. 论语[M]. (krp-lzh): 1.1." == zh_cites["gbt7714"]
+    assert zh_cites["zh_humanities"] == "孔子：《论语》，1.1。"
+    assert zh_cites["gbt7714"] == "孔子. 论语[M]: 1.1."
 
     mozi_cites = format_citations(
         "mozi",
@@ -81,21 +89,40 @@ def test_citation_formatter_variants_and_fetch(tmp_path: Path) -> None:
         language="lzh",
     )
     assert mozi_cites["short"] == "《墨子·经上》A1"
-    assert mozi_cites["gbt7714"] == "墨子. 墨子·经上[M]. (krp-lzh): A1."
+    assert mozi_cites["zh_humanities"] == "墨子：《墨子·经上》，A1。"
+    assert mozi_cites["gbt7714"] == "墨子. 墨子·经上[M]: A1."
 
     russell_cites = format_citations(
         "russell",
         "russell:cause1913",
-        "p.1",
+        "p. 1",
         title_orig="On the Notion of Cause",
         title_zh="论原因概念",
-        edition_id="PAS 13 (1912–13)",
+        edition_id="pas-13",
         citation_scheme="journal",
         language="en",
+        biblio={
+            "journal": "Proceedings of the Aristotelian Society",
+            "volume": "13",
+            "year": "1912–13",
+            "pages": "1–26",
+        },
     )
-    assert russell_cites["short"] == "Russell, On the Notion of Cause (1912–13) p.1"
-    assert russell_cites["chicago"] == 'Bertrand Russell, "On the Notion of Cause" (PAS 13 (1912–13)), p.1.'
-    assert russell_cites["gbt7714"] == "伯特兰·罗素. 论原因概念[J]. (PAS 13 (1912–13)): p.1."
+    assert russell_cites["short"] == "Russell 1912–13, p. 1"
+    assert (
+        russell_cites["zh_humanities"]
+        == "[英] 伯特兰·罗素：《论原因概念》，载《Proceedings of the Aristotelian Society》1912–13年第13卷，p. 1。"
+    )
+    assert (
+        russell_cites["chicago"]
+        == 'Bertrand Russell, "On the Notion of Cause," Proceedings of the Aristotelian Society 13 (1912–13): 1.'
+    )
+    assert (
+        russell_cites["gbt7714"]
+        == "伯特兰·罗素. 论原因概念[J]. Proceedings of the Aristotelian Society, 1912–13, 13: 1."
+    )
+    assert "@article{" in russell_cites["bibtex"]
+    assert "pas-13" not in russell_cites["chicago"]
 
     # Verify fetch_parallel attaches citations
     scholar_dir = tmp_path / "scholars" / "plato"
@@ -165,6 +192,7 @@ def test_lossless_sqlite_migration_adds_work_hierarchy(tmp_path: Path) -> None:
         assert len(works) == 1
         assert works[0]["work_category"] == "core_treatise"
         assert works[0]["work_priority"] == 100
+        assert works[0]["biblio_json"] is None
 
 
 def test_core_first_priority_and_category_filtering(tmp_path: Path) -> None:
@@ -342,6 +370,9 @@ def test_render_html_embeds_interactive_drawer_and_no_abs_paths(tmp_path: Path) 
     assert 'id="scholar-popover"' in html_text
     assert 'id="guide-toggle-btn"' in html_text
     assert 'id="source-drawer"' in html_text
+    assert 'data-cite-style="zh_humanities"' in html_text
+    assert 'data-cite-style="bibtex"' in html_text
+    assert "scholar_engine_cite_style" in html_text
     # Ensure relative source path is used instead of absolute tmp_path
     assert "vault/topics/piety/ledger.md" in html_text
     assert str(tmp_path) not in html_text

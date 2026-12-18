@@ -37,6 +37,7 @@ def fetch_parallel(
             edition_id=ed.get("edition_id"),
             citation_scheme=ed.get("citation_scheme"),
             language=ed.get("language"),
+            biblio=ed.get("biblio"),
         )
     return {
         "scholar_id": scholar_id,

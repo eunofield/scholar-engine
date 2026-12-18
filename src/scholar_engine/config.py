@@ -87,6 +87,26 @@ class MineruPostprocConfig(BaseModel):
     page_offset: int = 0
 
 
+class BiblioMeta(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    author_en: str | None = None
+    author_zh: str | None = None
+    nationality_zh: str | None = None
+    title_orig: str | None = None
+    title_zh: str | None = None
+    translator: str | None = None
+    editor: str | None = None
+    publisher: str | None = None
+    place: str | None = None
+    year: str | None = None
+    journal: str | None = None
+    volume: str | None = None
+    issue: str | None = None
+    pages: str | None = None
+    doi: str | None = None
+
+
 class SourceConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -118,6 +138,7 @@ class SourceConfig(BaseModel):
     # Work canonical hierarchy & retrieval priority
     work_category: WorkCategory | None = None
     work_priority: int | None = None
+    biblio: BiblioMeta | None = None
 
     # Adapter-specific options
     tei_options: TeiOptions = Field(default_factory=TeiOptions)

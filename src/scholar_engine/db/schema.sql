@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS works (
     zotero_item_key TEXT,              -- 若关联 Zotero，存 8 位 itemKey 用于生成 zotero:// 深链
     work_category TEXT NOT NULL DEFAULT 'core_treatise',
     work_priority INTEGER NOT NULL DEFAULT 100,
+    biblio_json TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 

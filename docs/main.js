@@ -63,7 +63,7 @@
       feat3_t: "Verified quotes and unverified leads clearly separated by color",
       feat3_d: "Every direct quote is checked word for word against your local books; unchecked leads remain highlighted so nothing slips through.",
       feat4_t: "Click any citation for a 4-layer source drawer—all files stay on your disk",
-      feat4_d: "Every update produces a self-contained HTML page with a slide-over primary-source verification drawer and one-click short-note / Chicago / GB/T 7714 copy, backed by plain-text Obsidian-ready files with zero lock-in.",
+      feat4_d: "Every update produces a self-contained HTML page with a slide-over primary-source verification drawer and one-click citation copy (Short / Chinese Humanities / Chicago / GB/T 7714 / BibTeX), backed by plain-text Obsidian-ready files with zero lock-in.",
       stance_title: "Why We Built This",
       stance_p1: "ScholarEngine is not built for mass-producing papers, and we explicitly oppose using AI to churn out plausible-sounding summaries or derivative rewrites.",
       stance_p2: "In humanities and philosophy, gathering editions, checking pagination, comparing translations, and verifying quotes word for word consume enormous time and attention. Letting software shoulder that repetitive verification work frees researchers to devote their energy to open questions they have not yet resolved for themselves, and where possible, to contribute something genuinely thoughtful to human inquiry.",

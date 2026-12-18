@@ -132,6 +132,7 @@ class ZoteroAdapter(BaseAdapter):
             zotero_item_key=source.zotero_item_key,
             work_category=source.effective_work_category,
             work_priority=source.effective_work_priority,
+            biblio_json=source.biblio.model_dump_json(exclude_none=True) if source.biblio else None,
         )
 
         toc_nodes: list[TocNodeRecord] = []

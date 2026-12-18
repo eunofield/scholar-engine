@@ -133,6 +133,7 @@ def _build_source_entry(
                     edition_id=ed.get("edition_id"),
                     citation_scheme=ed.get("citation_scheme"),
                     language=ed.get("language"),
+                    biblio=ed.get("biblio"),
                 ),
                 "passages": passages_payload,
                 "notes": notes_payload,
@@ -189,12 +190,13 @@ def _collect_embedded_sources(
                     entry["citations"] = format_citations(
                         sid_guess,
                         wk,
-                        anc,
+                        str(entry.get("anchor") or anc),
                         title_orig=ed0.get("title_orig"),
                         title_zh=ed0.get("title_zh"),
                         edition_id=ed0.get("edition_id"),
                         citation_scheme=ed0.get("citation_scheme"),
                         language=ed0.get("language"),
+                        biblio=ed0.get("biblio"),
                     )
                 sources_map[ref_key] = entry
                 continue
@@ -367,8 +369,18 @@ _DRAWER_SCRIPT = r"""
     secondary_literature: "二阶文献",
   };
 
+  const CITE_STORAGE_KEY = "scholar_engine_cite_style";
+  const VALID_CITE_STYLES = ["short", "zh_humanities", "chicago", "gbt7714", "bibtex"];
+  let savedCiteStyle = "short";
+  try {
+    const rawSaved = localStorage.getItem(CITE_STORAGE_KEY);
+    if (rawSaved && VALID_CITE_STYLES.includes(rawSaved)) {
+      savedCiteStyle = rawSaved;
+    }
+  } catch (_) {}
+
   let activeEntry = null;
-  let activeCiteStyle = "short";
+  let activeCiteStyle = savedCiteStyle;
   let activeLayer = "all";
   let lastTrigger = null;
 
@@ -376,6 +388,7 @@ _DRAWER_SCRIPT = r"""
     if (!activeEntry || !citeTextEl) return;
     const cites = activeEntry.citations || {};
     citeTextEl.textContent = cites[activeCiteStyle] || cites.short || activeEntry.ref || "";
+    citeTextEl.classList.toggle("is-code", activeCiteStyle === "bibtex");
     citeTabs.forEach((btn) => {
       const active = btn.getAttribute("data-cite-style") === activeCiteStyle;
       btn.classList.toggle("is-active", active);
@@ -554,6 +567,9 @@ _DRAWER_SCRIPT = r"""
   citeTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeCiteStyle = btn.getAttribute("data-cite-style") || "short";
+      try {
+        localStorage.setItem(CITE_STORAGE_KEY, activeCiteStyle);
+      } catch (_) {}
       renderCiteBox();
     });
   });
@@ -706,7 +722,7 @@ _DRAWER_SCRIPT = r"""
       {
         pillClass: "badge badge-cite",
         pillText: "绿色胶囊 ↗",
-        desc: "已入库本地底本并锚定标准页码/期卷（覆盖古籍原典与公版期刊论文）；点击滑出右侧四层原文对照抽屉并一键复制短注 / Chicago / GB/T 7714。",
+        desc: "已入库本地底本并锚定标准页码/期卷（覆盖古籍原典与公版期刊论文）；点击滑出右侧四层原文对照抽屉并一键复制行内短注 / 中文人文脚注 / Chicago / GB/T 7714 / BibTeX。",
       },
       {
         pillClass: "badge badge-pending",
@@ -1315,6 +1331,11 @@ def render_markdown_to_html(
       line-height: 1.5;
       overflow-wrap: anywhere;
     }}
+    .drawer-cite-preview.is-code {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+    }}
     .drawer-layer-bar {{
       flex-shrink: 0;
       padding: 10px 20px;
@@ -1518,9 +1539,11 @@ def render_markdown_to_html(
     <div class="drawer-cite-bar">
       <div class="drawer-tab-row">
         <div class="tab-group" role="group" aria-label="引文格式">
-          <button type="button" class="cite-tab is-active" data-cite-style="short" aria-pressed="true">古典短注</button>
+          <button type="button" class="cite-tab is-active" data-cite-style="short" aria-pressed="true">行内短注</button>
+          <button type="button" class="cite-tab" data-cite-style="zh_humanities" aria-pressed="false">中文人文脚注</button>
           <button type="button" class="cite-tab" data-cite-style="chicago" aria-pressed="false">Chicago</button>
           <button type="button" class="cite-tab" data-cite-style="gbt7714" aria-pressed="false">GB/T 7714</button>
+          <button type="button" class="cite-tab" data-cite-style="bibtex" aria-pressed="false">BibTeX</button>
         </div>
         <button id="drawer-copy-cite" type="button" class="drawer-copy-btn">复制引文</button>
       </div>
