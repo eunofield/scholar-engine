@@ -67,7 +67,7 @@
       feat4_t: "Click any citation for a 4-layer source drawer—all files stay on your disk",
       feat4_d: "Every update produces a self-contained HTML page with a slide-over primary-source verification drawer and one-click citation copy (Short / Chinese Humanities / Chicago / GB/T 7714 / BibTeX), backed by plain-text Obsidian-ready files with zero lock-in.",
       stance_title: "Why We Built This",
-      stance_p1: "ScholarEngine is not built for mass-producing papers, and we explicitly oppose using AI to churn out plausible-sounding summaries or derivative rewrites.",
+      stance_p1: "Let software handle repetitive verification, freeing time and energy for genuine thinking, inquiry, and creation. ScholarEngine is not built for mass-producing papers, and we explicitly oppose using AI to churn out plausible-sounding summaries or derivative rewrites.",
       stance_p2: "In humanities and philosophy, gathering editions, checking pagination, comparing translations, and verifying quotes word for word consume enormous time and attention. Letting software shoulder that repetitive verification work frees researchers to devote their energy to open questions they have not yet resolved for themselves, and where possible, to contribute something genuinely thoughtful to human inquiry.",
       dev_title: "Optional: Manual Command-Line Usage",
       dev_lead: "If you already sent the message above to your AI assistant, you can skip this section. Provided for developers who prefer running commands directly.",
