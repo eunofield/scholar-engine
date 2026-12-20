@@ -73,7 +73,7 @@ def _resolve_project_root(src: Path, base_dir: Path | None) -> Path:
 
 def _display_source_label(src: Path, root: Path) -> str:
     try:
-        return str(src.resolve().relative_to(root))
+        return src.resolve().relative_to(root).as_posix()
     except ValueError:
         return src.name
 
