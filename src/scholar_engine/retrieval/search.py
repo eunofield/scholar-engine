@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from scholar_engine.config import TermGlossaryEntry
+from scholar_engine.db.normalize import normalize_text
 from scholar_engine.db.store import CorpusStore
 from scholar_engine.db.vector import (
     DEFAULT_EMBED_MODEL,
@@ -12,6 +14,71 @@ from scholar_engine.db.vector import (
     has_indexed_vectors,
     search_vectors,
 )
+
+
+def expand_query_with_glossary(
+    query: str,
+    glossary: list[TermGlossaryEntry] | None,
+    *,
+    max_terms: int = 12,
+) -> list[str]:
+    """Expand a query using multilingual term_glossary equivalents (diacritic & OpenCC aware)."""
+    q_stripped = query.strip()
+    if not q_stripped or not glossary:
+        return []
+
+    q_grc = normalize_text(q_stripped, "grc", for_fts=False)
+    q_zh = normalize_text(q_stripped, "zh", for_fts=False)
+    q_norms = {n for n in (q_grc, q_zh) if n}
+    if not q_norms:
+        return []
+
+    extras: list[str] = []
+    seen: set[str] = {q_stripped.lower()}
+
+    for entry in glossary:
+        candidates = [
+            entry.orig,
+            *entry.variants,
+            entry.translit,
+            *entry.en,
+            *entry.zh,
+        ]
+        cleaned = [c.strip() for c in candidates if c and c.strip()]
+        if not cleaned:
+            continue
+
+        matched = False
+        for cand in cleaned:
+            c_grc = normalize_text(cand, "grc", for_fts=False)
+            c_zh = normalize_text(cand, "zh", for_fts=False)
+            c_norms = {n for n in (c_grc, c_zh) if n}
+            if c_norms & q_norms:
+                matched = True
+                break
+            for qn in q_norms:
+                for cn in c_norms:
+                    if (len(cn) >= 2 and cn in qn) or (len(qn) >= 2 and " " not in qn and qn in cn):
+                        matched = True
+                        break
+                if matched:
+                    break
+            if matched:
+                break
+
+        if not matched:
+            continue
+
+        for cand in cleaned:
+            ck = cand.lower()
+            if ck in seen:
+                continue
+            seen.add(ck)
+            extras.append(cand)
+            if len(extras) >= max_terms:
+                return extras
+
+    return extras
 
 
 def rrf_fuse(
@@ -39,6 +106,8 @@ def rrf_fuse(
         records[pid]["vec_rank"] = rank_idx
         if "vec_score" in hit:
             records[pid]["vec_score"] = hit["vec_score"]
+        if "vec_backend" in hit:
+            records[pid]["vec_backend"] = hit["vec_backend"]
 
     if core_first:
         for pid, rec in records.items():
@@ -70,14 +139,19 @@ def search_corpus(
     limit: int = 10,
     embed_fn: EmbedFn | None = None,
     model_name: str = DEFAULT_EMBED_MODEL,
+    glossary: list[TermGlossaryEntry] | None = None,
+    expand_terms: bool = False,
 ) -> list[dict[str, Any]]:
     """Search passages via FTS5, vector, or Hybrid RRF (gracefully degrades to FTS5 if vec unavailable)."""
     if mode not in ("fts", "vec", "hybrid"):
         raise ValueError(f"Unsupported search mode: {mode}. Expected 'fts', 'vec', or 'hybrid'.")
 
+    extra_queries = expand_query_with_glossary(query, glossary) if expand_terms else None
+
     if mode == "fts":
         hits = store.search_fts(
             query,
+            extra_queries=extra_queries,
             work_key=work_key,
             language=language,
             categories=categories,
@@ -86,6 +160,8 @@ def search_corpus(
         )
         for h in hits:
             h["match_mode"] = "fts"
+            if extra_queries:
+                h["expanded_terms"] = extra_queries
         return hits
 
     can_run_vec = has_indexed_vectors(store) and (embed_fn is not None or has_fastembed())
@@ -118,6 +194,7 @@ def search_corpus(
     # Hybrid RRF mode
     fts_hits = store.search_fts(
         query,
+        extra_queries=extra_queries,
         work_key=work_key,
         language=language,
         categories=categories,
@@ -127,6 +204,8 @@ def search_corpus(
     if not can_run_vec:
         for h in fts_hits[:limit]:
             h["match_mode"] = "fts"
+            if extra_queries:
+                h["expanded_terms"] = extra_queries
         return fts_hits[:limit]
 
     vec_hits = search_vectors(
@@ -139,4 +218,8 @@ def search_corpus(
         categories=categories,
         limit=limit * 2,
     )
-    return rrf_fuse(fts_hits, vec_hits, core_first=core_first, limit=limit)
+    fused = rrf_fuse(fts_hits, vec_hits, core_first=core_first, limit=limit)
+    if extra_queries:
+        for h in fused:
+            h["expanded_terms"] = extra_queries
+    return fused

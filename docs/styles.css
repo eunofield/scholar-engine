@@ -108,12 +108,13 @@ a {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.6rem;
+  gap: clamp(1rem, 1.8vw, 1.5rem);
   font-size: var(--text-sm);
   color: var(--ink-muted);
 }
 
 .site-nav a {
+  white-space: nowrap;
   transition: color 0.16s var(--ease-out);
 }
 
@@ -160,6 +161,7 @@ a {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
+  white-space: nowrap;
   transition: border-color 0.16s var(--ease-out);
 }
 

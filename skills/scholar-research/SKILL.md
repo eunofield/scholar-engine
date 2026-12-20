@@ -18,7 +18,7 @@ Run once after cloning/initializing ScholarEngine (or whenever the user asks abo
 
 ## Mode A: Scholar Onboarding (`配置学者 X`)
 
-1. Run `uv run scholar init {scholar_id} --json` to probe `registry/sources.yaml` (Tier 1/2) and local Zotero 7.
+1. Run `uv run scholar init {scholar_id} --json` to probe `registry/sources.yaml` (Tier 1/2) and local Zotero 7. (For instant cold-start onboarding with public-domain texts, run `uv run scholar preset list` and `uv run scholar preset install {preset_id}`.)
 2. Present the tiered edition inventory to the user:
    - **Tier A (`critical_open`)**: Auto-ingested from Git TEI-XML / KRP.
    - **Tier B (`private_authoritative`)**: Ask user to place copyrighted editions / modern translations in `scholars/{scholar_id}/raw_drop/` and configure `manifest.yaml`.
@@ -32,7 +32,7 @@ Run once after cloning/initializing ScholarEngine (or whenever the user asks abo
 1. **Check compounding notes first**: Search `vault/` for existing verified notes on the topic before re-querying raw sources.
 2. **Multilingual query expansion**: Read `scholars/{scholar_id}/manifest.yaml` (`term_glossary`) and search using both original-language terms and Chinese/English equivalents via:
    - `uv run scholar toc {scholar_id} --work-key {work_key} --depth 2`
-   - `uv run scholar search {scholar_id} "{query}" --mode fts --category core_treatise --json` (uses `--core-first` by default; pass `--no-core-first` or `--category` to adjust scope)
+   - `uv run scholar search {scholar_id} "{query}" --mode fts --expand-terms --category core_treatise --json` (uses `--core-first` by default and auto-expands via `term_glossary` when `--expand-terms` is passed; Traditional/Simplified Chinese normalization is built in via pure-Python OpenCC)
 3. **Gather evidence before synthesizing (PaperQA discipline)**:
    - Call `uv run scholar fetch {scholar_id} --work-key {work_key} --anchor {anchor} --all-editions --window 1 --json` to inspect full parallel passages, layered notes, and formatted `citations` (`short`, `zh_humanities`, `chicago`, `gbt7714`, `bibtex`).
    - Evaluate supporting passages and counter-evidence before drafting.
@@ -44,7 +44,7 @@ Run once after cloning/initializing ScholarEngine (or whenever the user asks abo
 5. **Mandatory deterministic verification gate**:
    - Mark all direct quotes inline as `「直接引文」[@work_key#canonical_anchor]`.
    - Write the draft to a temporary file and run `uv run scholar verify {scholar_id} {tmp_draft.md}`.
-   - If any item returns `FAIL`, re-fetch the primary text and fix the draft until exit code is `0`. Never deliver unverified quotes.
+   - If any item returns `FAIL`, re-fetch the primary text and fix the draft until exit code is `0`. Note that bare anchors without direct quotations return `ANCHOR_ONLY` (distinct from verbatim `PASS`). Never deliver unverified quotes.
 6. **Compound into Wiki**: When appropriate, ask the user whether to run `uv run scholar compile {scholar_id} --topic {slug} --from {tmp_draft.md}` to persist the verified note into `vault/`.
 - Detailed steps & citation schemes: read `references/research-sop.md` and `references/citation-schemes.md`.
 
@@ -52,8 +52,9 @@ Run once after cloning/initializing ScholarEngine (or whenever the user asks abo
 
 1. Initialize a Question Ledger under `vault/topics/{topic_slug}/ledger.md`:
    - `uv run scholar topic-init {topic_slug} --question "{核心研究问题}"`
-2. Run federated search across all ingested scholar databases:
-   - `uv run scholar cross-search "{query}" --mode fts --category core_treatise --json` (supports `--work-key`, `--category`, `--core-first/--no-core-first`)
+2. Run federated search across all ingested scholar databases (ranked via scale-invariant cross-scholar RRF):
+   - `uv run scholar cross-search "{query}" --mode fts --expand-terms --category core_treatise --json` (supports `--work-key`, `--category`, `--expand-terms`, `--core-first/--no-core-first`)
+   - For secondary literature discovery (SEP index / PhilArchive OAI-PMH), run `uv run scholar discover "{query}" --source all --json` and keep all hits flagged `[待核验: ...]` until primary texts are ingested locally.
 3. Draft across multiple thinkers, tagging verified primary quotes as `「原文」[@work_key#anchor]` and unverified secondary leads/hypotheses explicitly as `[待核验: 具体线索]`.
 4. Run dual-track verification before delivery:
    - `uv run scholar topic-verify {draft.md}` (routes every `[@work_key#anchor]` to its scholar DB and separately audits all `[待核验: ...]` leads).

@@ -1,8 +1,8 @@
-# ScholarEngine (v2.2)
+# ScholarEngine (v2.3)
 
 开源、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
 
-采用 **「核心 CLI + 轻量 SKILL.md」** 交互范式，统一将开源权威典籍（Perseus TEI-XML、汉籍リポジトリ KRP 等）与本地私有 PDF / Zotero 书库归一化到同一套 SQLite 中间表示层（Canonical Corpus IR），实现跨版本平行对照、四层注释严格隔离、确定性引文核验，以及 Obsidian 兼容的复利笔记沉淀。
+采用 **「核心 CLI + 轻量 SKILL.md」** 交互范式，统一将开源权威典籍（Perseus TEI-XML、汉籍リポジトリ KRP 等）与本地私有 PDF / Zotero 书库归一化到同一套 SQLite 中间表示层（Canonical Corpus IR），内置纯 Python 中文繁简互检（`opencc-python-reimplemented`）、跨版本平行对照、四层注释严格隔离、确定性引文核验，以及 Obsidian 兼容的复利笔记沉淀。
 
 ## 快速开始
 
@@ -24,6 +24,17 @@ uv run scholar --help
 - **本地 PDF 解析（MinerU）**：`uv sync --extra pdf`
 - **本地跨语种语义检索（sqlite-vec + fastembed）**：`uv sync --extra vec`
 
+## 一键体验公版预设语料（冷启动）
+
+```bash
+# 查看内置公版预设（无需联网即可安装入库）
+uv run scholar preset list
+
+# 安装五位因果论公版思想家（亚里士多德、墨子、休谟、康德、罗素）并立即验证示例台账
+uv run scholar preset install causality-starter
+uv run scholar topic-verify vault/topics/what-is-causality/ledger.md
+```
+
 ## 配置新学者示例
 
 ```bash
@@ -43,17 +54,19 @@ uv run scholar qa plato
 | 命令 | 作用 | 示例 |
 | --- | --- | --- |
 | `scholar doctor` | 检测核心环境与可选配套工具状态（Obsidian / Zotero / PDF / 语义检索） | `uv run scholar doctor --json` |
+| `scholar preset list` / `install` | 列出并一键安装内置公版经典预设语料 | `uv run scholar preset install causality-starter` |
+| `scholar discover` | 检索二阶学术文献（SEP 目录索引 / PhilArchive OAI-PMH） | `uv run scholar discover "causation" --source all` |
 | `scholar init` | 初始化工作区与源探测 | `uv run scholar init plato --json` |
-| `scholar ingest` | 多适配器入库 + 零成本 ToC JSON | `uv run scholar ingest plato --work-key plato:euthyphro` |
+| `scholar ingest` | 多适配器入库（支持多卷 glob）+ 零成本 ToC JSON | `uv run scholar ingest plato --work-key plato:euthyphro` |
 | `scholar qa` | 入库质检门禁与 `qa_report.md` | `uv run scholar qa plato` |
 | `scholar toc` | 查看著作层级目录树 | `uv run scholar toc plato --depth 2` |
-| `scholar search` | FTS5 / Hybrid RRF 检索（支持 `--category` 与正典优先） | `uv run scholar search plato "οσιον" --mode fts --category core_treatise` |
-| `scholar fetch` | 跨版本平行原文 + 分级注释 + 5 种标准引文 + 深链 | `uv run scholar fetch plato --work-key plato:euthyphro --anchor 5d --all-editions --window 1` |
-| `scholar verify` | 确定性引文与锚点核验 | `uv run scholar verify plato draft.md` |
+| `scholar search` | FTS5 / Hybrid RRF 检索（支持 `--expand-terms` 术语扩展与 `--category`） | `uv run scholar search plato "虔敬" --expand-terms --category core_treatise` |
+| `scholar fetch` | 跨版本平行原文 + 分级注释 + 5 种标准引文 + 深链（支持康德 A/B 复合页码、AA 与区间锚点） | `uv run scholar fetch kant --work-key kant:krv --anchor A192 --all-editions` |
+| `scholar verify` | 确定性引文与锚点核验（区分 `PASS` / `ANCHOR_ONLY` / `WARN` / `FAIL`） | `uv run scholar verify plato draft.md` |
 | `scholar compile` | 先过 `verify` 再沉淀入 `vault/` | `uv run scholar compile plato --topic euthyphro-dilemma --from draft.md` |
 | `scholar topic-init` | 创建问题驱动研究账本 (`vault/topics/`) | `uv run scholar topic-init what-is-causality -q "什么是因果关系？"` |
-| `scholar cross-search` | 跨学者联合检索（支持 `--work-key` 与 `--category`） | `uv run scholar cross-search "Kausalität" --category core_treatise` |
-| `scholar topic-verify` | 跨学者双轨核验（引证 + `[待核验]` 线索） | `uv run scholar topic-verify vault/topics/what-is-causality/ledger.md` |
+| `scholar cross-search` | 跨学者联合检索（跨库 RRF 排名，支持 `--expand-terms` 与 `--category`） | `uv run scholar cross-search "原因" --expand-terms --category core_treatise` |
+| `scholar topic-verify` | 跨学者双轨核验（引证 + `ANCHOR_ONLY` + `[待核验]` 线索，自动忽略代码块） | `uv run scholar topic-verify vault/topics/what-is-causality/ledger.md` |
 | `scholar render` | 渲染含四层原文抽屉、5 种引文切换与待核验浮窗的离线 HTML | `uv run scholar render vault/topics/what-is-causality/ledger.md` |
 
 ## 配套工具自动检测与 AI 弹窗推荐（Obsidian / Zotero 7 等）

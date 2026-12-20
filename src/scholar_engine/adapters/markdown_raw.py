@@ -1,4 +1,4 @@
-"""Markdown / plain-text fast ingestion adapter with heading ToC, anchor extraction, and footnotes."""
+"""Markdown / plain-text fast ingestion adapter with heading ToC, anchor splitting, and footnotes."""
 
 from __future__ import annotations
 
@@ -17,6 +17,11 @@ _FOOTNOTE_REF_RE = re.compile(r"\[\^([^\]]+)\]")
 _DEFAULT_ANCHOR_RE = re.compile(
     r"(?:[\[【(]\s*)((?:\d{1,4}\s*[a-eA-E](?:\s*\d{1,2})?)|(?:[AB]\s*\d{1,3})|(?:SZ\s*\d{1,3}))(?:\s*[\]】)])"
 )
+_CJK_LANGS = {"zh", "lzh", "zh-cn", "zh-tw", "ja", "ko"}
+
+
+def _anchor_group(match: re.Match[str]) -> str:
+    return (match.group(1) if match.lastindex else match.group(0)).strip()
 
 
 class MarkdownRawAdapter(BaseAdapter):
@@ -57,6 +62,7 @@ class MarkdownRawAdapter(BaseAdapter):
             if source.effective_margin_anchor_regex
             else _DEFAULT_ANCHOR_RE
         )
+        soft_joiner = "" if (source.language or "").lower() in _CJK_LANGS else " "
 
         lines = raw_text.splitlines()
         footnote_defs: dict[str, str] = {}
@@ -69,8 +75,8 @@ class MarkdownRawAdapter(BaseAdapter):
                 current_fn_key = m_fn.group(1).strip()
                 footnote_defs[current_fn_key] = m_fn.group(2).strip()
                 continue
-            if current_fn_key is not None and (line.startswith("    ") or line.startswith("\t")):
-                footnote_defs[current_fn_key] += " " + line.strip()
+            if current_fn_key is not None and line.startswith(("    ", "\t")):
+                footnote_defs[current_fn_key] += soft_joiner + line.strip()
                 continue
             current_fn_key = None
             body_lines.append((lineno, line))
@@ -89,25 +95,12 @@ class MarkdownRawAdapter(BaseAdapter):
         note_seq = 0
         used_fn_keys: set[str] = set()
 
-        def flush_paragraph() -> None:
-            nonlocal passage_seq, note_seq, current_anchor
-            if not para_buf:
+        def _emit_segment(seg_text: str, seg_anchor: str | None, start_line: int, end_line: int) -> None:
+            nonlocal passage_seq, note_seq
+            fn_refs = _FOOTNOTE_REF_RE.findall(seg_text)
+            clean_text = _FOOTNOTE_REF_RE.sub("", seg_text).strip()
+            if not clean_text:
                 return
-            start_line = para_buf[0][0]
-            end_line = para_buf[-1][0]
-            joined = " ".join(text.strip() for _, text in para_buf).strip()
-            para_buf.clear()
-            if not joined:
-                return
-
-            # Extract anchor if present
-            m_anchor = anchor_re.search(joined)
-            if m_anchor:
-                current_anchor = m_anchor.group(1).strip()
-
-            # Find footnote markers referenced in this paragraph
-            fn_refs = _FOOTNOTE_REF_RE.findall(joined)
-            clean_text = _FOOTNOTE_REF_RE.sub("", joined).strip()
 
             passage_seq += 1
             passage_id = f"{work_id}:p:{passage_seq:05d}"
@@ -123,7 +116,7 @@ class MarkdownRawAdapter(BaseAdapter):
                     work_id=work_id,
                     toc_node_id=current_toc_id,
                     seq_num=passage_seq,
-                    canonical_anchor=current_anchor,
+                    canonical_anchor=seg_anchor,
                     local_locator=f"line:{start_line}-{end_line}",
                     page_num=None,
                     text_raw=clean_text,
@@ -144,7 +137,7 @@ class MarkdownRawAdapter(BaseAdapter):
                             passage_id=passage_id,
                             note_marker=fn_key,
                             note_layer=source.default_note_layer,
-                            canonical_anchor=current_anchor,
+                            canonical_anchor=seg_anchor,
                             page_num=None,
                             text_raw=fn_text,
                             text_norm=normalize_text(
@@ -155,6 +148,34 @@ class MarkdownRawAdapter(BaseAdapter):
                             ),
                         )
                     )
+
+        def flush_paragraph() -> None:
+            nonlocal current_anchor
+            if not para_buf:
+                return
+            start_line = para_buf[0][0]
+            end_line = para_buf[-1][0]
+            joined = soft_joiner.join(text.strip() for _, text in para_buf).strip()
+            para_buf.clear()
+            if not joined:
+                return
+
+            matches = list(anchor_re.finditer(joined))
+            if not matches:
+                _emit_segment(joined, current_anchor, start_line, end_line)
+                return
+
+            if len(matches) == 1:
+                current_anchor = _anchor_group(matches[0])
+                _emit_segment(joined, current_anchor, start_line, end_line)
+                return
+
+            # Split multi-anchor paragraph at subsequent anchor boundaries
+            for idx, m_anc in enumerate(matches):
+                seg_start = 0 if idx == 0 else m_anc.start()
+                seg_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(joined)
+                current_anchor = _anchor_group(m_anc)
+                _emit_segment(joined[seg_start:seg_end].strip(), current_anchor, start_line, end_line)
 
         for lineno, line in body_lines:
             stripped = line.strip()

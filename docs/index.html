@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://scholar.eunofield.com">
   <link rel="canonical" href="https://scholar.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=2.2.1">
+  <link rel="stylesheet" href="./styles.css?v=2.3.0">
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -221,8 +221,8 @@
 cd scholar-engine
 uv sync --extra dev
 
+uv run scholar preset install causality-starter
 uv run scholar init kant
-uv run scholar ingest kant
 uv run scholar qa kant</pre>
             </div>
 
@@ -231,11 +231,9 @@ uv run scholar qa kant</pre>
                 <span data-i18n="cmd2_t">问题台账与跨库检索</span>
                 <button type="button" class="copy-btn" data-copy-target="cmd-topic" data-i18n="btn_copy_short">复制</button>
               </div>
-              <pre id="cmd-topic">uv run scholar topic-init what-is-causality \
-  -q "什么是因果关系？" \
-  --scholars aristotle,hume,kant
+              <pre id="cmd-topic">uv run scholar cross-search "原因" --expand-terms
+uv run scholar discover "causation" --source sep
 
-uv run scholar cross-search "Kausalität"
 uv run scholar topic-verify \
   vault/topics/what-is-causality/ledger.md</pre>
             </div>
@@ -270,6 +268,6 @@ uv run scholar compile plato \
     </div>
   </footer>
 
-  <script src="./main.js?v=2.2.1"></script>
+  <script src="./main.js?v=2.3.0"></script>
 </body>
 </html>

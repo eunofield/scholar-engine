@@ -18,7 +18,6 @@ from typer.testing import CliRunner
 from scholar_engine.cli import app
 from scholar_engine.db.store import CorpusStore, PassageRecord, WorkRecord
 from scholar_engine.pipeline.ingest import ingest_scholar
-from scholar_engine.retrieval.cross_search import search_across_scholars
 from scholar_engine.retrieval.parallel import fetch_parallel
 from scholar_engine.retrieval.search import search_corpus
 from scholar_engine.verify.citation_formatter import format_citations
@@ -377,7 +376,7 @@ def test_render_html_embeds_interactive_drawer_and_no_abs_paths(tmp_path: Path) 
     assert "vault/topics/piety/ledger.md" in html_text
     assert str(tmp_path) not in html_text
 
-    m = re.search(r'<script id="scholar-sources-data" type="application/json">(.*?)</script>', html_text, re.S)
+    m = re.search(r'<script id="scholar-sources-data" type="application/json">(.*?)</script>', html_text, re.DOTALL)
     assert m is not None
     embedded = json.loads(m.group(1))
     entry = embedded["plato:euthyphro#5d"]

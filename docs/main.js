@@ -2,9 +2,9 @@
   const I18N = {
     en: {
       nav_howto: "How to Use",
-      nav_sources: "Supported Books & Sources",
-      nav_features: "What It Helps You Do",
-      nav_developers: "Developer Reference",
+      nav_sources: "Books & Sources",
+      nav_features: "Capabilities",
+      nav_developers: "Developers",
       hero_title: "An AI research workbench built for humanities and philosophy.",
       hero_subtitle:
         "No technical background required. Ask your AI assistant to organize question-based notes, compare original texts with translations by standard pagination, check every direct quote, and build clean offline reading pages.",
@@ -85,12 +85,15 @@
     zhDefaults[el.getAttribute("data-i18n")] = el.textContent;
   });
 
+  const zhTitle = document.title;
+  const enTitle = "ScholarEngine · AI Research Workbench for Humanities & Philosophy";
   const promptZh = document.getElementById("agent-prompt-text")?.textContent || "";
   const promptEn =
     "Please read AGENTS.md and skills/scholar-research/SKILL.md in https://github.com/eunofield/scholar-engine, clone and initialize ScholarEngine locally, and run `uv run scholar doctor --json` to check core tools and optional companions (Obsidian, Zotero 7, PDF parser, cross-lingual search). Then use a plain-language multi-select prompt to tell me what is ready vs. optional (always allowing 'Skip all and start researching now') and set up only what I choose. When assisting with my philosophy or humanities research: start a problem ledger under vault/topics/, mark any unindexed citation as [待核验: ...], verify all indexed [@work_key#anchor] quotes with scholar fetch and scholar topic-verify before citing, and run scholar render after each update to produce an offline HTML reading page.";
 
   function applyLang(lang) {
     document.documentElement.lang = lang === "en" ? "en" : "zh-Hans";
+    document.title = lang === "en" ? enTitle : zhTitle;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (lang === "en" && I18N.en[key]) {

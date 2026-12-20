@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__ · ScholarEngine 精读视图</title>
+  <style>
+__STYLES__
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">目录导航</div>
+      __TOC_HTML__
+    </aside>
+    <main class="article">
+      <div class="meta-bar">
+        <div class="meta-info">
+          __META_SUMMARY__
+          __DRAWER_HINT__
+        </div>
+        <div class="meta-stat">
+          <span class="badge badge-cite">已核实锚点：__CITE_COUNT__</span>
+          <span class="badge badge-pending">待核验线索：__PENDING_COUNT__</span>
+          <button type="button" id="guide-toggle-btn" class="badge badge-guide" aria-expanded="false" aria-controls="scholar-popover">? 徽章说明</button>
+        </div>
+      </div>
+      __BODY_HTML__
+      <div class="footer-note">
+        源文件：<code>__DISPLAY_SRC__</code> · 由 ScholarEngine v2.3 本地离线渲染（改稿请编辑原 Markdown 底稿）。
+      </div>
+    </main>
+  </div>
+
+  <div id="scholar-popover" class="scholar-popover" role="dialog" aria-labelledby="popover-title" hidden>
+    <div class="popover-head">
+      <span id="popover-title" class="popover-title"></span>
+      <button id="popover-close" type="button" class="popover-close" aria-label="关闭说明浮窗">✕</button>
+    </div>
+    <div id="popover-body"></div>
+  </div>
+
+  <div id="source-drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="source-drawer" class="source-drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title" class="drawer-title">原典对照</h2>
+        <div class="drawer-sub-row">
+          <span id="drawer-subtitle" class="drawer-anchor-pill"></span>
+          <a id="drawer-locator" class="drawer-locator" href="#" target="_blank" rel="noopener noreferrer" hidden>跳转定位 ↗</a>
+        </div>
+      </div>
+      <button id="drawer-close" type="button" class="drawer-close" aria-label="关闭原典对照抽屉">✕</button>
+    </div>
+
+    <div class="drawer-cite-bar">
+      <div class="drawer-tab-row">
+        <div class="tab-group" role="group" aria-label="引文格式">
+          <button type="button" class="cite-tab is-active" data-cite-style="short" aria-pressed="true">行内短注</button>
+          <button type="button" class="cite-tab" data-cite-style="zh_humanities" aria-pressed="false">中文人文脚注</button>
+          <button type="button" class="cite-tab" data-cite-style="chicago" aria-pressed="false">Chicago</button>
+          <button type="button" class="cite-tab" data-cite-style="gbt7714" aria-pressed="false">GB/T 7714</button>
+          <button type="button" class="cite-tab" data-cite-style="bibtex" aria-pressed="false">BibTeX</button>
+        </div>
+        <button id="drawer-copy-cite" type="button" class="drawer-copy-btn">复制引文</button>
+      </div>
+      <div id="drawer-cite-text" class="drawer-cite-preview"></div>
+    </div>
+
+    <div class="drawer-layer-bar" role="group" aria-label="四层注释筛选">
+      <span class="drawer-layer-label">四层注疏：</span>
+      <button type="button" class="layer-tab is-active" data-layer="all" aria-pressed="true">全部</button>
+      <button type="button" class="layer-tab" data-layer="authorial" aria-pressed="false">作者原注</button>
+      <button type="button" class="layer-tab" data-layer="apparatus" aria-pressed="false">校勘异文</button>
+      <button type="button" class="layer-tab" data-layer="editorial" aria-pressed="false">编者注</button>
+      <button type="button" class="layer-tab" data-layer="translator" aria-pressed="false">译者注</button>
+    </div>
+
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script id="scholar-sources-data" type="application/json">__SOURCES_JSON__</script>
+  <script>
+__DRAWER_SCRIPT__
+  </script>
+</body>
+</html>

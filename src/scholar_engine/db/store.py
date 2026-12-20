@@ -7,7 +7,8 @@ import sqlite3
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 
 from scholar_engine.db.normalize import normalize_anchor, normalize_text
 
@@ -111,10 +112,15 @@ class CorpusStore:
     def close(self) -> None:
         self.conn.close()
 
-    def __enter__(self) -> CorpusStore:
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         self.close()
 
     def upsert_work_bundle(
@@ -371,24 +377,14 @@ class CorpusStore:
         sql += " ORDER BY w.work_key, w.edition_id, t.seq_num"
         return [dict(r) for r in self.conn.execute(sql, params).fetchall()]
 
-    def search_fts(
-        self,
-        query: str,
-        *,
-        work_key: str | None = None,
-        language: str | None = None,
-        categories: list[str] | None = None,
-        core_first: bool = True,
-        limit: int = 10,
-    ) -> list[dict[str, Any]]:
-        """Dual-column FTS5 search over text_raw and language-normalized text_norm."""
-        # Build safe FTS5 match expression across raw + normalized forms
-        q_stripped = query.strip()
+    @staticmethod
+    def _build_fts_subquery(query_str: str, language: str | None) -> str:
+        """Build a dual-column FTS5 match subquery over text_norm and text_raw for one term."""
+        q_stripped = query_str.strip()
         if not q_stripped:
-            return []
+            return ""
 
         norm_variants: list[str] = []
-        # Detect CJK vs Greek vs Latin/English
         if any("\u4e00" <= c <= "\u9fff" for c in q_stripped):
             norm_q = normalize_text(q_stripped, "zh", for_fts=True)
         elif any("\u0370" <= c <= "\u03ff" or "\u1f00" <= c <= "\u1fff" for c in q_stripped):
@@ -402,7 +398,34 @@ class CorpusStore:
             norm_expr = " AND ".join(f'"{t}"' for t in norm_tokens)
             norm_variants.append(f"(text_norm : ({norm_expr}))")
         norm_variants.append(f'(text_raw : "{raw_escaped}")')
-        fts_query = " OR ".join(norm_variants)
+        return " OR ".join(norm_variants)
+
+    def search_fts(
+        self,
+        query: str,
+        *,
+        extra_queries: list[str] | None = None,
+        work_key: str | None = None,
+        language: str | None = None,
+        categories: list[str] | None = None,
+        core_first: bool = True,
+        limit: int = 10,
+    ) -> list[dict[str, Any]]:
+        """Dual-column FTS5 search over text_raw and language-normalized text_norm."""
+        subqueries: list[str] = []
+        seen_terms: set[str] = set()
+        for term in [query, *(extra_queries or [])]:
+            t_clean = term.strip()
+            t_key = t_clean.lower()
+            if not t_clean or t_key in seen_terms:
+                continue
+            seen_terms.add(t_key)
+            sub = self._build_fts_subquery(t_clean, language)
+            if sub:
+                subqueries.append(f"({sub})")
+        if not subqueries:
+            return []
+        fts_query = " OR ".join(subqueries)
 
         sql = """
             SELECT
@@ -483,7 +506,7 @@ class CorpusStore:
         window: int = 0,
     ) -> list[dict[str, Any]]:
         """Fetch passages for a canonical anchor across one or all editions, with optional ±window."""
-        anchor_norm, fallback_keys = normalize_anchor(anchor, fallback_section_granularity=True)
+        _, fallback_keys = normalize_anchor(anchor, fallback_section_granularity=True)
         if not fallback_keys:
             return []
 
@@ -571,7 +594,7 @@ class CorpusStore:
                     parsed_b = json.loads(raw_biblio)
                     if isinstance(parsed_b, dict):
                         biblio_obj = parsed_b
-                except Exception:
+                except (json.JSONDecodeError, TypeError):
                     biblio_obj = None
 
             results.append(

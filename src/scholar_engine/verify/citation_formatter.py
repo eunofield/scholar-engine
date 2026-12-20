@@ -67,7 +67,7 @@ _SHORT_WORK_TITLES: dict[str, str] = {
     "russell:cause1913": "On the Notion of Cause",
 }
 
-_PAGE_PREFIX_RE = re.compile(r"^pp?\.\s*", re.I)
+_PAGE_PREFIX_RE = re.compile(r"^pp?\.\s*", re.IGNORECASE)
 
 
 def _resolve_scholar_names(scholar_id: str) -> tuple[str, str, str, str]:
@@ -116,7 +116,7 @@ def format_citations(
     full_en = bib.get("author_en") or base_full_en
     short_en = (bib.get("author_en", "").split()[-1] if bib.get("author_en") else "") or base_short_en
     zh_name = bib.get("author_zh") or base_zh_name
-    nat_zh = bib["nationality_zh"] if "nationality_zh" in bib else base_nat_zh
+    nat_zh = bib.get("nationality_zh", base_nat_zh)
 
     wk_norm = (work_key or "").strip().lower()
     anc = (anchor or "").strip()

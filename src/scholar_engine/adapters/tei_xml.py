@@ -1,4 +1,4 @@
-"""Lightweight lxml TEI-XML adapter supporting Perseus milestones and DTS citeStructure.
+"""Lightweight lxml TEI-XML adapter supporting Perseus milestones, multi-file globs, and DTS citeStructure.
 
 Strictly avoids MyCapytain / MyDapytains. Separates <note> subtrees from passages
 and maintains a current_anchor state machine across empty <milestone> / <pb> elements.
@@ -6,6 +6,7 @@ and maintains a current_anchor state machine across empty <milestone> / <pb> ele
 
 from __future__ import annotations
 
+import glob as globlib
 import re
 import subprocess
 from pathlib import Path
@@ -20,8 +21,10 @@ from scholar_engine.db.store import NoteRecord, PassageRecord, TocNodeRecord, Wo
 
 
 TEI_NS = "http://www.tei-c.org/ns/1.0"
+XML_ID_ATTR = "{http://www.w3.org/XML/1998/namespace}id"
 NS = {"tei": TEI_NS}
 _WS_RE = re.compile(r"\s+")
+_GLOB_CHARS = ("*", "?", "[")
 
 
 def _local_name(tag: Any) -> str:
@@ -52,17 +55,28 @@ def _detect_note_layer(note_el: etree._Element, default_layer: str) -> str:
 class TeiXmlAdapter(BaseAdapter):
     adapter_name = "tei_xml"
 
-    def resolve_xml_path(
+    def resolve_xml_paths(
         self, source: SourceConfig, scholar_dir: Path, file_path: Path | None = None
-    ) -> Path:
+    ) -> list[Path]:
         if file_path is not None:
-            return Path(file_path)
+            return [Path(file_path)]
         if source.local_path:
-            p = Path(source.local_path)
+            raw_pattern = source.local_path
+            if any(ch in raw_pattern for ch in _GLOB_CHARS):
+                pattern = (
+                    raw_pattern
+                    if Path(raw_pattern).is_absolute()
+                    else str(scholar_dir / raw_pattern)
+                )
+                matches = sorted(Path(m) for m in globlib.glob(pattern) if Path(m).is_file())
+                if matches:
+                    return matches
+                raise FileNotFoundError(f"No local TEI-XML files matched '{pattern}'")
+            p = Path(raw_pattern)
             if not p.is_absolute():
                 p = scholar_dir / p
             if p.exists():
-                return p
+                return [p]
             raise FileNotFoundError(f"Local TEI-XML file not found: {p}")
 
         if source.repo and source.file_glob:
@@ -96,12 +110,17 @@ class TeiXmlAdapter(BaseAdapter):
                     capture_output=True,
                     text=True,
                 )
-            matches = sorted(repo_dir.glob(source.file_glob))
+            matches = sorted(p for p in repo_dir.glob(source.file_glob) if p.is_file())
             if matches:
-                return matches[0]
+                return matches
             raise FileNotFoundError(f"No files matched glob '{source.file_glob}' in {repo_dir}")
 
         raise ValueError(f"Source '{source.work_id}' must specify local_path or repo+file_glob.")
+
+    def resolve_xml_path(
+        self, source: SourceConfig, scholar_dir: Path, file_path: Path | None = None
+    ) -> Path:
+        return self.resolve_xml_paths(source, scholar_dir, file_path=file_path)[0]
 
     def parse(
         self,
@@ -111,13 +130,13 @@ class TeiXmlAdapter(BaseAdapter):
         *,
         file_path: Path | None = None,
     ) -> ParsedWorkBundle:
-        xml_path = self.resolve_xml_path(source, scholar_dir, file_path=file_path)
+        xml_paths = self.resolve_xml_paths(source, scholar_dir, file_path=file_path)
+        multi_file = len(xml_paths) > 1
         parser = etree.XMLParser(remove_comments=True, recover=True)
-        tree = etree.parse(str(xml_path), parser)
-        root = tree.getroot()
 
+        first_root = etree.parse(str(xml_paths[0]), parser).getroot()
         work_id = source.work_id
-        title_orig = source.title_orig or self._extract_title(root) or source.work_key
+        title_orig = source.title_orig or self._extract_title(first_root) or source.work_key
         work = WorkRecord(
             work_id=work_id,
             scholar_id=manifest.scholar_id,
@@ -129,21 +148,12 @@ class TeiXmlAdapter(BaseAdapter):
             language=source.language,
             citation_scheme=source.citation_scheme or manifest.citation_scheme,
             source_type="tei_xml",
-            source_uri=source.repo or str(xml_path),
+            source_uri=source.repo or str(xml_paths[0]),
             zotero_item_key=source.zotero_item_key,
             work_category=source.effective_work_category,
             work_priority=source.effective_work_priority,
             biblio_json=source.biblio.model_dump_json(exclude_none=True) if source.biblio else None,
         )
-
-        # Detect DTS citeStructure metadata if present
-        cite_levels = self._parse_cite_structures(root)
-
-        body = root.find(".//tei:text/tei:body", NS)
-        if body is None:
-            body = root.find(".//body")
-        if body is None:
-            raise ValueError(f"No TEI <body> element found in {xml_path}")
 
         toc_nodes: list[TocNodeRecord] = []
         passages: list[PassageRecord] = []
@@ -161,18 +171,33 @@ class TeiXmlAdapter(BaseAdapter):
             "default_note_layer": source.default_note_layer,
             "extract_speaker_tags": source.tei_options.extract_speaker_tags,
             "opencc_profile": manifest.indexing.zh_opencc_profile,
-            "cite_levels": cite_levels,
+            "cite_levels": [],
+            "locator_prefix": "",
         }
 
-        self._walk_container(
-            body,
-            parent_toc_id=None,
-            level=0,
-            toc_nodes=toc_nodes,
-            passages=passages,
-            notes=notes,
-            state=state,
-        )
+        for file_idx, xml_path in enumerate(xml_paths):
+            root = first_root if file_idx == 0 else etree.parse(str(xml_path), parser).getroot()
+            state["cite_levels"] = self._parse_cite_structures(root)
+            state["locator_prefix"] = f"{xml_path.name}:" if multi_file else ""
+
+            body = root.find(".//tei:text/tei:body", NS)
+            if body is None:
+                body = root.find(".//body")
+            if body is None:
+                raise ValueError(f"No TEI <body> element found in {xml_path}")
+
+            before_count = len(passages)
+            self._walk_container(
+                body,
+                parent_toc_id=None,
+                level=0,
+                toc_nodes=toc_nodes,
+                passages=passages,
+                notes=notes,
+                state=state,
+            )
+            if len(passages) == before_count:
+                warnings.append(f"No passages extracted from {xml_path.name}")
 
         # Backfill ToC start_anchor and end_anchor from child passages
         passages_by_toc: dict[str, list[PassageRecord]] = {}
@@ -185,9 +210,6 @@ class TeiXmlAdapter(BaseAdapter):
             if anchors:
                 node.start_anchor = anchors[0]
                 node.end_anchor = anchors[-1]
-
-        if not passages:
-            warnings.append(f"No passages extracted from {xml_path.name}")
 
         return ParsedWorkBundle(
             work=work,
@@ -202,8 +224,10 @@ class TeiXmlAdapter(BaseAdapter):
         el = root.find(".//tei:teiHeader//tei:titleStmt/tei:title", NS)
         if el is None:
             el = root.find(".//titleStmt/title")
-        if el is not None and el.text:
-            return _clean_ws("".join(el.itertext()))
+        if el is not None:
+            title_text = _clean_ws("".join(el.itertext()))
+            if title_text:
+                return title_text
         return None
 
     @staticmethod
@@ -227,6 +251,10 @@ class TeiXmlAdapter(BaseAdapter):
         notes: list[NoteRecord],
         state: dict[str, Any],
     ) -> None:
+        cite_levels: list[str] = state.get("cite_levels") or []
+        cite_levels_lower = {c.lower() for c in cite_levels}
+        leaf_cite_level = cite_levels[-1].lower() if cite_levels else ""
+
         for child in el:
             tag = _local_name(child.tag)
 
@@ -242,8 +270,12 @@ class TeiXmlAdapter(BaseAdapter):
                 div_type = (child.get("type") or "").lower()
                 subtype = (child.get("subtype") or "").lower()
                 div_n = child.get("n")
-                # Determine if this div is a meaningful structural unit (textpart / edition / chapter / section)
-                is_structural = div_type in ("textpart", "chapter", "book", "section") or bool(subtype)
+                is_structural = (
+                    div_type in ("textpart", "chapter", "book", "section")
+                    or bool(subtype)
+                    or subtype in cite_levels_lower
+                    or div_type in cite_levels_lower
+                )
                 next_toc_id = parent_toc_id
                 next_level = level
                 if is_structural:
@@ -256,11 +288,17 @@ class TeiXmlAdapter(BaseAdapter):
                     if head_el is not None:
                         title = _clean_ws("".join(head_el.itertext()))
                     else:
-                        label_prefix = subtype.capitalize() if subtype else "Section"
+                        label_prefix = subtype.capitalize() if subtype else (div_type.capitalize() or "Section")
                         title = f"{label_prefix} {div_n}".strip() if div_n else label_prefix
 
-                    # If subtype is section/bekker/stephanus and has n, update current_anchor
-                    if div_n and subtype in ("section", "stephanus", "bekker", "page"):
+                    if div_n and (
+                        subtype in ("section", "stephanus", "bekker", "page", "line")
+                        or (
+                            leaf_cite_level
+                            and subtype == leaf_cite_level
+                            and subtype not in ("book", "chapter")
+                        )
+                    ):
                         state["current_anchor"] = div_n.strip()
 
                     toc_nodes.append(
@@ -287,13 +325,28 @@ class TeiXmlAdapter(BaseAdapter):
                 )
                 continue
 
-            if tag in ("p", "said", "sp", "ab", "l", "lg"):
+            if tag == "lg":
+                # Walk line groups so individual <l n="..."> lines retain their own anchors
+                self._walk_container(
+                    child,
+                    parent_toc_id=parent_toc_id,
+                    level=level,
+                    toc_nodes=toc_nodes,
+                    passages=passages,
+                    notes=notes,
+                    state=state,
+                )
+                continue
+
+            if tag in ("p", "said", "sp", "ab", "l"):
+                line_anchor = (child.get("n") or "").strip() if tag == "l" else None
                 self._extract_block_passages(
                     child,
                     toc_node_id=parent_toc_id,
                     passages=passages,
                     notes=notes,
                     state=state,
+                    anchor_override=line_anchor or None,
                 )
                 continue
 
@@ -308,7 +361,7 @@ class TeiXmlAdapter(BaseAdapter):
         n = (el.get("n") or "").strip()
         if not n:
             return
-        if unit in ("section", "stephanus", "bekker", "page", "card", "para", ""):
+        if unit in ("section", "stephanus", "bekker", "page", "card", "para", "line", ""):
             state["current_anchor"] = n
 
     @staticmethod
@@ -329,17 +382,25 @@ class TeiXmlAdapter(BaseAdapter):
         passages: list[PassageRecord],
         notes: list[NoteRecord],
         state: dict[str, Any],
+        anchor_override: str | None = None,
     ) -> None:
         """Split a paragraph/said block at internal <milestone> boundaries while stripping <note>."""
         speaker_prefix = ""
         if state["extract_speaker_tags"]:
+            has_speaker_child = any(
+                _local_name(sub.tag) == "speaker" for sub in block_el.iter()
+            )
             who = block_el.get("who")
-            if who:
+            if who and not has_speaker_child:
                 speaker_prefix = f"{who.lstrip('#')}: "
+
+        initial_anchor = anchor_override or state["current_anchor"]
+        if anchor_override:
+            state["current_anchor"] = anchor_override
 
         segments: list[dict[str, Any]] = [
             {
-                "anchor": state["current_anchor"],
+                "anchor": initial_anchor,
                 "page": state["current_page"],
                 "chunks": [speaker_prefix] if speaker_prefix else [],
                 "note_els": [],
@@ -359,7 +420,6 @@ class TeiXmlAdapter(BaseAdapter):
                     self._update_milestone(child, state)
                     new_anchor = state["current_anchor"]
                     if new_anchor and new_anchor != prev_anchor:
-                        # Start a new passage segment if current segment already has text
                         existing = _clean_ws("".join(segments[-1]["chunks"]))
                         if existing and existing != speaker_prefix.strip():
                             segments.append(
@@ -390,11 +450,11 @@ class TeiXmlAdapter(BaseAdapter):
 
         tree_ref = block_el.getroottree()
         base_xpath = tree_ref.getpath(block_el) if tree_ref is not None else _local_name(block_el.tag)
+        loc_prefix = state.get("locator_prefix", "")
 
         for idx, seg in enumerate(segments):
             text_raw = _clean_ws("".join(seg["chunks"]))
             if not text_raw:
-                # Still persist any notes attached to an empty segment
                 for nel in seg["note_els"]:
                     self._append_note(nel, passage_id=None, notes=notes, state=state)
                 continue
@@ -407,7 +467,7 @@ class TeiXmlAdapter(BaseAdapter):
                 opencc_profile=state["opencc_profile"],
                 for_fts=True,
             )
-            locator = f"{base_xpath}[seg={idx}]"
+            locator = f"{loc_prefix}{base_xpath}[seg={idx}]"
             passages.append(
                 PassageRecord(
                     passage_id=passage_id,
@@ -446,7 +506,12 @@ class TeiXmlAdapter(BaseAdapter):
         state["note_seq"] += 1
         note_id = f"{state['work_id']}:n:{state['note_seq']:05d}"
         layer = _detect_note_layer(note_el, state["default_note_layer"])
-        marker = note_el.get("n") or note_el.get("xml:id") or str(state["note_seq"])
+        marker = (
+            note_el.get("n")
+            or note_el.get(XML_ID_ATTR)
+            or note_el.get("id")
+            or str(state["note_seq"])
+        )
         text_norm = normalize_text(
             text_raw,
             state["language"],

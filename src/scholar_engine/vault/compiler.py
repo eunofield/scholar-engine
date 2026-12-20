@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -64,8 +64,9 @@ def compile_to_vault(
         "scholar_id": scholar_id,
         "topic": topic_slug,
         "verified": True,
-        "verified_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "verified_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "verified_claims": report["passed"],
+        "anchor_only_claims": report.get("anchor_only", 0),
         "warned_claims": report["warned"],
         "sources": cited_works,
         "anchors": cited_anchors,
@@ -92,6 +93,7 @@ def compile_to_vault(
         "topic": safe_slug,
         "output_path": str(out_path),
         "verified_claims": report["passed"],
+        "anchor_only_claims": report.get("anchor_only", 0),
         "warned_claims": report["warned"],
         "wikilinks": wikilinks,
     }

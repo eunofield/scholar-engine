@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Εὐθύφρων</title>
+        <author>Plato</author>
+      </titleStmt>
+    </fileDesc>
+    <encodingDesc>
+      <refsDecl>
+        <citeStructure unit="section" match="//tei:milestone[@unit='section']" use="@n"/>
+      </refsDecl>
+    </encodingDesc>
+  </teiHeader>
+  <text xml:lang="grc">
+    <body>
+      <div type="edition" xml:lang="grc" n="urn:cts:greekLit:tlg0059.tlg001.perseus-grc1">
+        <div type="textpart" subtype="section" n="2">
+          <head>Εὐθύφρων (2a–2b)</head>
+          <p>
+            <milestone unit="section" n="2a"/>
+            <said who="#Εὐθύφρων"><label>ΕΥΘ.</label> Τί νεώτερον, ὦ Σώκρατες, γέγονεν, ὅτι σὺ τὰς ἐν Λυκείῳ καταλιπὼν διατριβὰς ἐνθάδε νῦν διατρίβεις περὶ τὴν τοῦ βασιλέως στοάν; οὐ γάρ που καὶ σοί γε δίκη τις οὖσα τυγχάνει πρὸς τὸν βασιλέα ὥσπερ ἐμοί.<note type="apparatus" n="1">βασιλέως στοάν B T : στοὰν βασιλέως W</note></said>
+          </p>
+          <p>
+            <milestone unit="section" n="2b"/>
+            <said who="#Σωκράτης"><label>ΣΩ.</label> Οὔτοι δὴ Ἀθηναῖοί γε, ὦ Εὐθύφρων, δίκην αὐτὴν καλοῦσιν ἀλλὰ γραφήν.</said>
+          </p>
+        </div>
+        <div type="textpart" subtype="section" n="5">
+          <head>Τὸ ὅσιον καὶ τὸ ἀνόσιον (5d–6a)</head>
+          <p>
+            <milestone unit="section" n="5d"/>
+            <said who="#Σωκράτης"><label>ΣΩ.</label> Λέγε δή, τί φῂς εἶναι τὸ ὅσιον καὶ τί τὸ ἀνόσιον; οὐ ταὐτόν ἐστιν ἐν πάσῃ πράξει τὸ ὅσιον αὐτὸ αὑτῷ, καὶ τὸ ἀνόσιον αὖ τοῦ μὲν ὁσίου παντὸς ἐναντίον, αὐτὸ δὲ αὑτῷ ὅμοιον καὶ ἔχον μίαν τινὰ ἰδέαν κατὰ τὴν ἀνοσιότητα πᾶν ὅτιπερ ἂν μέλλῃ ἀνόσιον εἶναι;<note type="apparatus" n="2">ἰδέαν B T : εἶδος Stobaeus</note></said>
+          </p>
+          <p>
+            <milestone unit="section" n="6a"/>
+            <said who="#Εὐθύφρων"><label>ΕΥΘ.</label> Πάντως δήπου, ὦ Σώκρατες.</said>
+          </p>
+        </div>
+        <div type="textpart" subtype="section" n="10">
+          <head>Τὸ Εὐθύφρονος δίλημμα (10a)</head>
+          <p>
+            <milestone unit="section" n="10a"/>
+            <said who="#Σωκράτης"><label>ΣΩ.</label> Ἐννόησον γὰρ τὸ τοιόνδε· ἆρα τὸ ὅσιον ὅτι ὅσιόν ἐστιν φιλεῖται ὑπὸ τῶν θεῶν, ἢ ὅτι φιλεῖται ὅσιόν ἐστιν;<note type="editorial" n="3">Classic formulation of the Euthyphro dilemma.</note></said>
+          </p>
+        </div>
+      </div>
+    </body>
+  </text>
+</TEI>

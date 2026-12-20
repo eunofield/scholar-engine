@@ -15,10 +15,15 @@ from scholar_engine.db.store import CorpusStore
 
 
 _QUOTED_CITE_RE = re.compile(
-    r"(?:「([^」]+)」|“([^”]+)”|\"([^\"]+)\")\s*\[@([^\]#]+)#([^\]]+)\]"
+    r"(?:「([^」]+)」|“([^”]+)”|\"([^\"]+)\")"
+    r"\s*(?:[，,。；;：:—–\-\s]*(?:[（(]\s*(?:参见|参看|见|详见|cf\.?|see|e\.g\.?)?\s*)?)?"
+    r"\[@([^\]#]+)#([^\]]+)\](?:\s*[）)])?"
 )
-_BLOCKQUOTE_TAIL_RE = re.compile(r"^(.+?)\s*\[@([^\]#]+)#([^\]]+)\]\s*$")
+_BLOCKQUOTE_TAIL_RE = re.compile(
+    r"^(.+?)\s*(?:[（(]\s*(?:参见|参看|见|详见|cf\.?|see)?\s*)?\[@([^\]#]+)#([^\]]+)\]\s*[）)]?\s*$"
+)
 _BARE_CITE_RE = re.compile(r"\[@([^\]#]+)#([^\]]+)\]")
+_WS_COMPACT_RE = re.compile(r"\s+")
 
 
 @dataclass(slots=True)
@@ -35,7 +40,7 @@ class VerificationItem:
     work_key: str
     anchor: str
     quote: str | None
-    status: str  # "PASS", "WARN", "FAIL"
+    status: str  # "PASS", "ANCHOR_ONLY", "WARN", "FAIL"
     score: float | None
     matched_edition: str | None
     reason: str
@@ -74,7 +79,7 @@ def extract_citations(markdown_text: str) -> list[CitationClaim]:
 
         consumed_spans: list[tuple[int, int]] = []
 
-        # 1. Inline quoted citations
+        # 1. Inline quoted citations (allowing optional punctuation / parenthetical connectors)
         for m in _QUOTED_CITE_RE.finditer(line):
             quote = (m.group(1) or m.group(2) or m.group(3) or "").strip()
             work_key = m.group(4).strip()
@@ -151,10 +156,10 @@ def verify_single_claim(
             work_key=claim.work_key,
             anchor=claim.anchor,
             quote=None,
-            status="PASS",
-            score=100.0,
+            status="ANCHOR_ONLY",
+            score=None,
             matched_edition=editions[0]["edition_id"],
-            reason="Anchor exists in corpus.",
+            reason="Anchor verified in corpus (no direct quotation to compare).",
         )
 
     best_score = -1.0
@@ -170,6 +175,16 @@ def verify_single_claim(
         score_raw = float(fuzz.partial_ratio(claim.quote, joined_raw))
         score_norm = float(fuzz.partial_ratio(quote_norm, joined_norm)) if quote_norm else 0.0
         score = max(score_raw, score_norm)
+
+        # Short-quote guard: prevent fuzz.partial_ratio from giving false PASS on altered short strings
+        quote_compact = _WS_COMPACT_RE.sub("", quote_norm)
+        joined_compact = _WS_COMPACT_RE.sub("", joined_norm)
+        if len(quote_compact) < 12:
+            if quote_compact and (quote_compact in joined_compact or claim.quote in joined_raw):
+                score = 100.0
+            else:
+                cap = 85.0 if len(quote_compact) < 6 else 89.0
+                score = min(score, cap)
 
         if score > best_score:
             best_score = score
@@ -236,6 +251,7 @@ def verify_draft(
     ]
 
     pass_count = sum(1 for i in items if i.status == "PASS")
+    anchor_only_count = sum(1 for i in items if i.status == "ANCHOR_ONLY")
     warn_count = sum(1 for i in items if i.status == "WARN")
     fail_count = sum(1 for i in items if i.status == "FAIL")
 
@@ -244,6 +260,7 @@ def verify_draft(
         "draft_path": str(draft_path),
         "total_claims": len(items),
         "passed": pass_count,
+        "anchor_only": anchor_only_count,
         "warned": warn_count,
         "failed": fail_count,
         "ok": fail_count == 0,

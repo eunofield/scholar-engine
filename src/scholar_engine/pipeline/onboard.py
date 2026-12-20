@@ -18,7 +18,7 @@ def _check_zotero_local_api(host: str = "127.0.0.1", port: int = 23119) -> bool:
         conn.request("GET", "/api/users/0/collections?limit=1")
         resp = conn.getresponse()
         return resp.status == 200
-    except Exception:
+    except (OSError, http.client.HTTPException):
         return False
     finally:
         if conn is not None:
@@ -53,7 +53,7 @@ def init_scholar(
 
     if not manifest_path.exists() or force:
         draft_manifest: dict[str, Any] = {
-            "schema_version": "2.2",
+            "schema_version": "2.3",
             "scholar_id": scholar_id,
             "display_name": {
                 "zh": scholar_id,

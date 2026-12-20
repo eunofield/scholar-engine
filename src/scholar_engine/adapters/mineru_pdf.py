@@ -6,6 +6,7 @@ Supports:
 3. Humanities post-processing:
    - Bottom-of-page footnote separation into independent notes (strictly stripped from passages).
    - Cross-page long footnote merging when continuation lacks a new marker and previous note is unclosed.
+   - Western OCR line-break hyphenation repair.
    - Margin anchor extraction (Bekker, Stephanus, AA, KrV A/B, SZ) into canonical_anchor & anchor_map.
 """
 
@@ -15,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import statistics
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -28,44 +30,103 @@ from scholar_engine.db.store import NoteRecord, PassageRecord, TocNodeRecord, Wo
 _DEFAULT_FOOTNOTE_MARKER_RE = re.compile(
     r"^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|\(\d{1,3}\)|\d{1,3}[、.\s]+|[*†‡]\s*)"
 )
+_STRICT_FOOTNOTE_MARKER_RE = re.compile(
+    r"^(?:[\u2460-\u2473]|\[\d{1,3}\]|（\d{1,3}）|[*†‡]\s*)"
+)
+_HYPHEN_WRAP_RE = re.compile(r"([A-Za-zÀ-ÖØ-öø-ÿ])-\s*\n\s*([a-zà-öø-ÿ])")
 _SENTENCE_END_CHARS = tuple("。？！.?!…」』”’）)")
 _WS_RE = re.compile(r"\s+")
+_CJK_LANGS = {"zh", "lzh", "zh-cn", "zh-tw", "ja", "ko"}
 
 
 def _clean_text(text: str) -> str:
     return _WS_RE.sub(" ", text).strip()
 
 
+def _repair_hyphenation(text: str, language: str) -> str:
+    """Join soft line-break hyphenated words in Western OCR outputs."""
+    if (language or "").lower() in _CJK_LANGS:
+        return text
+    return _HYPHEN_WRAP_RE.sub(r"\1\2", text)
+
+
+def _block_page_num(block: dict[str, Any]) -> int:
+    if "page_idx" in block and block["page_idx"] is not None:
+        return int(block["page_idx"]) + 1
+    if "page_num" in block and block["page_num"] is not None:
+        return int(block["page_num"])
+    return 1
+
+
 def _is_page_skipped(page_num_1based: int, skip_ranges: list[list[int]]) -> bool:
-    for rng in skip_ranges:
-        if len(rng) == 2 and rng[0] <= page_num_1based <= rng[1]:
-            return True
-    return False
+    return any(len(rng) == 2 and rng[0] <= page_num_1based <= rng[1] for rng in skip_ranges)
 
 
-def _is_footnote_block(block: dict[str, Any], footnote_re: re.Pattern[str]) -> bool:
+def _compute_page_stats(
+    content_list: list[dict[str, Any]],
+) -> tuple[dict[int, float], dict[int, float | None]]:
+    """Pre-scan per-page max bbox height and median body text font size."""
+    heights: dict[int, float] = {}
+    fonts_by_page: dict[int, list[float]] = {}
+    for block in content_list:
+        pg = _block_page_num(block)
+        if block.get("page_height"):
+            heights[pg] = max(heights.get(pg, 1000.0), float(block["page_height"]))
+        bbox = block.get("bbox")
+        if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+            heights[pg] = max(heights.get(pg, 1000.0), float(bbox[3]))
+        btype = str(block.get("type") or "text").lower()
+        if btype == "text" and block.get("font_size"):
+            fonts_by_page.setdefault(pg, []).append(float(block["font_size"]))
+
+    medians: dict[int, float | None] = {
+        pg: statistics.median(vals) if vals else None
+        for pg, vals in fonts_by_page.items()
+    }
+    return heights, medians
+
+
+def _is_footnote_block(
+    block: dict[str, Any],
+    footnote_re: re.Pattern[str],
+    *,
+    page_height: float = 1000.0,
+    median_font: float | None = None,
+    has_custom_re: bool = False,
+) -> bool:
     btype = str(block.get("type") or "").lower()
     if btype in ("footnote", "page_footnote", "footer_note"):
         return True
     if btype in ("header", "footer", "page_number", "aside_text"):
         return False
 
-    # Heuristic fallback: explicit low font size or bottom-of-page bbox with footnote marker
     text = _clean_text(str(block.get("text") or ""))
     if not text:
         return False
     bbox = block.get("bbox")
-    page_height = block.get("page_height") or 1000
-    is_bottom = isinstance(bbox, (list, tuple)) and len(bbox) == 4 and float(bbox[1]) >= float(page_height) * 0.78
-    is_small_font = bool(block.get("font_size") and float(block["font_size"]) <= 9.5)
-    if (is_bottom and is_small_font) or (is_bottom and footnote_re.match(text)):
-        return True
-    return False
+    eff_height = float(block.get("page_height") or page_height or 1000.0)
+    is_bottom = isinstance(bbox, (list, tuple)) and len(bbox) == 4 and float(bbox[1]) >= eff_height * 0.78
+    if not is_bottom:
+        return False
+
+    raw_font = block.get("font_size")
+    if raw_font is not None:
+        font_size = float(raw_font)
+        is_small = font_size <= 9.5 or (median_font is not None and font_size <= median_font * 0.88)
+        return is_small
+
+    # Without font_size metadata, avoid misclassifying normal numbered lists ("1. ...") as footnotes
+    marker_re = footnote_re if has_custom_re else _STRICT_FOOTNOTE_MARKER_RE
+    return bool(marker_re.match(text))
 
 
 def _ends_complete_sentence(text: str) -> bool:
     stripped = text.rstrip()
     return bool(stripped) and stripped.endswith(_SENTENCE_END_CHARS)
+
+
+def _extract_anchor_group(match: re.Match[str]) -> str:
+    return _clean_text(match.group(1) if match.lastindex else match.group(0))
 
 
 def parse_mineru_content_list(
@@ -79,6 +140,7 @@ def parse_mineru_content_list(
     cfg = source.mineru_postproc or MineruPostprocConfig()
     anchor_pattern = source.effective_margin_anchor_regex
     anchor_re = re.compile(anchor_pattern) if anchor_pattern else None
+    has_custom_fn_re = bool(cfg.footnote_marker_regex)
     fn_re = (
         re.compile(cfg.footnote_marker_regex)
         if cfg.footnote_marker_regex
@@ -106,6 +168,8 @@ def parse_mineru_content_list(
         biblio_json=source.biblio.model_dump_json(exclude_none=True) if source.biblio else None,
     )
 
+    page_heights, page_medians = _compute_page_stats(content_list)
+
     toc_nodes: list[TocNodeRecord] = []
     passages: list[PassageRecord] = []
     notes: list[NoteRecord] = []
@@ -120,14 +184,7 @@ def parse_mineru_content_list(
     last_passage_id_on_page: dict[int, str] = {}
 
     for block_idx, block in enumerate(content_list):
-        # MinerU page_idx is usually 0-based; normalize to 1-based physical PDF page number
-        if "page_idx" in block and block["page_idx"] is not None:
-            page_num = int(block["page_idx"]) + 1
-        elif "page_num" in block and block["page_num"] is not None:
-            page_num = int(block["page_num"])
-        else:
-            page_num = 1
-
+        page_num = _block_page_num(block)
         if _is_page_skipped(page_num, cfg.skip_page_ranges):
             continue
 
@@ -135,12 +192,19 @@ def parse_mineru_content_list(
         if btype in ("header", "footer", "page_number", "discarded", "image", "image_caption"):
             continue
 
-        raw_text = _clean_text(str(block.get("text") or ""))
+        raw_str = _repair_hyphenation(str(block.get("text") or ""), source.language)
+        raw_text = _clean_text(raw_str)
         if not raw_text:
             continue
 
         # 1. Footnote blocks (including cross-page long footnote merging)
-        if _is_footnote_block(block, fn_re):
+        if _is_footnote_block(
+            block,
+            fn_re,
+            page_height=page_heights.get(page_num, 1000.0),
+            median_font=page_medians.get(page_num),
+            has_custom_re=has_custom_fn_re,
+        ):
             m_fn = fn_re.match(raw_text)
             if (
                 not m_fn
@@ -148,7 +212,6 @@ def parse_mineru_content_list(
                 and notes
                 and not _ends_complete_sentence(notes[-1].text_raw)
             ):
-                # Merge continuation directly into previous page's unclosed footnote
                 prev = notes[-1]
                 sep = "" if source.language in ("zh", "lzh") else " "
                 merged_raw = f"{prev.text_raw}{sep}{raw_text}".strip()
@@ -192,7 +255,7 @@ def parse_mineru_content_list(
         if btype in ("margin", "aside_anchor", "sidebar") and anchor_re:
             m_anc = anchor_re.search(raw_text)
             if m_anc:
-                current_anchor = _clean_text(m_anc.group(1))
+                current_anchor = _extract_anchor_group(m_anc)
                 continue
 
         # 3. Structural ToC headings
@@ -227,12 +290,12 @@ def parse_mineru_content_list(
         if anchor_re:
             m_anc = anchor_re.search(passage_text)
             if m_anc:
-                current_anchor = _clean_text(m_anc.group(1))
+                current_anchor = _extract_anchor_group(m_anc)
                 if cfg.strip_anchor_from_text:
                     passage_text = _clean_text(
                         passage_text[: m_anc.start()] + " " + passage_text[m_anc.end() :]
                     )
-        elif citation_scheme == "author-year-page":
+        elif citation_scheme in ("author-year-page", "journal"):
             current_anchor = f"p.{page_num + cfg.page_offset}"
 
         if not passage_text:
@@ -296,7 +359,7 @@ class MineruPdfAdapter(BaseAdapter):
         candidates = list(cache_dir.rglob(f"*{pdf_stem}*content_list.json"))
         if not candidates:
             candidates = list(cache_dir.rglob("*content_list.json"))
-        return sorted(candidates)[0] if candidates else None
+        return min(candidates) if candidates else None
 
     def _run_mineru_cli(
         self,
@@ -347,7 +410,6 @@ class MineruPdfAdapter(BaseAdapter):
             if not target.is_absolute():
                 target = scholar_dir / target
 
-        # Allow passing a pre-parsed content_list.json directly (great for debugging & tests)
         if target.suffix.lower() == ".json":
             if not target.exists():
                 raise FileNotFoundError(f"MinerU JSON file not found: {target}")

@@ -2,44 +2,51 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from pathlib import Path
 from typing import Any
-
-# Ensure UTF-8 console output on Windows terminals (Ancient Greek, CJK, symbols)
-for _stream in (sys.stdout, sys.stderr):
-    if hasattr(_stream, "reconfigure"):
-        try:
-            _stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
 
 import typer
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from scholar_engine.config import resolve_scholar_dir
+from scholar_engine.adapters.web_discovery import discover_secondary_literature
+from scholar_engine.config import load_manifest, resolve_scholar_dir
 from scholar_engine.db.store import CorpusStore
 from scholar_engine.pipeline.doctor import run_doctor
 from scholar_engine.pipeline.ingest import ingest_scholar
 from scholar_engine.pipeline.onboard import init_scholar
+from scholar_engine.pipeline.presets import install_preset, list_presets
 from scholar_engine.pipeline.qa_gate import run_qa
 from scholar_engine.retrieval.cross_search import search_across_scholars
 from scholar_engine.retrieval.parallel import fetch_parallel
-from scholar_engine.retrieval.search import search_corpus
+from scholar_engine.retrieval.search import expand_query_with_glossary, search_corpus
 from scholar_engine.vault.compiler import CompileVerificationError, compile_to_vault
 from scholar_engine.vault.render_html import render_markdown_to_html
 from scholar_engine.vault.topic import init_topic_workspace, verify_topic_draft
 from scholar_engine.verify.quote_verifier import verify_draft
 
 
+# Ensure UTF-8 console output on Windows terminals (Ancient Greek, CJK, symbols)
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        with contextlib.suppress(OSError, ValueError):
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 app = typer.Typer(
     name="scholar",
-    help="ScholarEngine v2.2: Primary-source corpus engine and deterministic quote verifier.",
+    help="ScholarEngine v2.3: Primary-source corpus engine and deterministic quote verifier.",
     no_args_is_help=True,
 )
+preset_app = typer.Typer(
+    help="List and install built-in public-domain starter scholar presets.",
+    no_args_is_help=True,
+)
+app.add_typer(preset_app, name="preset")
 console = Console()
 
 
@@ -90,6 +97,103 @@ def cmd_doctor(
     console.print(comp_table)
 
 
+@preset_app.command("list")
+def cmd_preset_list(
+    as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
+) -> None:
+    """List built-in public-domain starter scholar presets."""
+    presets = list_presets()
+    if as_json:
+        _emit({"presets": presets}, as_json=True)
+        return
+    table = Table(title="Built-in Public-Domain Starter Presets")
+    table.add_column("ID")
+    table.add_column("Scholars")
+    table.add_column("Description")
+    for p in presets:
+        table.add_row(p["id"], ", ".join(p["scholars"]), escape(p["description_zh"]))
+    console.print(table)
+
+
+@preset_app.command("install")
+def cmd_preset_install(
+    preset_id: str = typer.Argument(..., help="Preset identifier (see `scholar preset list`)"),
+    force: bool = typer.Option(False, "--force", help="Overwrite existing preset files and manifest.yaml"),
+    ingest: bool = typer.Option(True, "--ingest/--no-ingest", help="Automatically ingest installed scholars"),
+    base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
+) -> None:
+    """Install and ingest a built-in public-domain starter preset."""
+    try:
+        result = install_preset(preset_id, base_dir=base_dir, force=force, ingest=ingest)
+    except (ValueError, FileNotFoundError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    if as_json:
+        _emit(result, as_json=True)
+        return
+    console.print(
+        f"[bold green]Installed preset[/bold green] {escape(preset_id)}: "
+        f"{', '.join(result['scholars_installed'])}"
+    )
+    for res in result["ingest_results"]:
+        total_p = sum(i["passage_count"] for i in res["ingested"])
+        total_n = sum(i["note_count"] for i in res["ingested"])
+        console.print(f"  - {res['scholar_id']}: {total_p} passages, {total_n} notes")
+
+
+@app.command("discover")
+def cmd_discover(
+    query: str = typer.Argument(..., help="Search keyword for secondary literature discovery"),
+    source: str = typer.Option("all", "--source", help="Source: all | sep | philarchive"),
+    from_date: str | None = typer.Option(None, "--from-date", help="Optional PhilArchive OAI from date (YYYY-MM-DD)"),
+    set_spec: str | None = typer.Option(None, "--set-spec", help="Optional PhilArchive OAI set spec"),
+    limit: int = typer.Option(10, "--limit", help="Maximum results per source"),
+    base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
+) -> None:
+    """Discover secondary literature via SEP index and/or PhilArchive OAI-PMH."""
+    try:
+        result = discover_secondary_literature(
+            query,
+            source=source,
+            from_date=from_date,
+            set_spec=set_spec,
+            limit=limit,
+            base_dir=base_dir,
+        )
+    except ValueError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if as_json:
+        _emit(result, as_json=True)
+        return
+    table = Table(title=f"Secondary Literature Discovery: {query}")
+    table.add_column("Source")
+    table.add_column("Title")
+    table.add_column("Creators")
+    table.add_column("Date")
+    table.add_column("URL")
+    for item in result["results"]:
+        table.add_row(
+            escape(str(item.get("source") or "")),
+            escape(str(item.get("title") or "")),
+            escape(", ".join(item.get("creators") or [])),
+            escape(str(item.get("date") or "-")),
+            escape(str(item.get("url") or "-")),
+        )
+    console.print(table)
+    if result["errors"]:
+        console.print("[yellow]Source errors:[/yellow]")
+        for err in result["errors"]:
+            console.print(f"  - {escape(err['source'])}: {escape(err['error'])}")
+    console.print(
+        "[dim]Note: All discovery hits are secondary_literature. "
+        "Tag as [待核验: ...] in drafts until primary texts are ingested locally.[/dim]"
+    )
+
+
 @app.command("init")
 def cmd_init(
     scholar_id: str = typer.Argument(..., help="Unique scholar identifier, e.g. plato or aristotle"),
@@ -117,7 +221,7 @@ def cmd_init(
 def cmd_ingest(
     scholar_id: str = typer.Argument(..., help="Scholar identifier"),
     work_key: str | None = typer.Option(None, "--work-key", help="Optional single work_key to ingest"),
-    with_vec: bool = typer.Option(False, "--with-vec", help="Build optional local vector index (Milestone 3)"),
+    with_vec: bool = typer.Option(False, "--with-vec", help="Build optional local vector index"),
     base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
@@ -158,7 +262,7 @@ def cmd_qa(
         report = run_qa(scholar_id, base_dir=base_dir)
     except FileNotFoundError as exc:
         typer.echo(f"Error: {exc}", err=True)
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
     if as_json:
         _emit(report, as_json=True)
         return
@@ -218,12 +322,24 @@ def cmd_search(
         "--core-first/--no-core-first",
         help="Boost canonical core treatises over lectures/nachlass/secondary works",
     ),
+    expand_terms: bool = typer.Option(
+        False,
+        "--expand-terms",
+        help="Auto-expand query using manifest term_glossary",
+    ),
     limit: int = typer.Option(10, "--limit", help="Maximum number of results"),
     base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
-    """Search scholar corpus via FTS5 (or hybrid RRF in Milestone 3)."""
+    """Search scholar corpus via FTS5 (or hybrid RRF)."""
     categories = [c.strip() for c in category.split(",") if c.strip()] if category else None
+    glossary = None
+    expanded_terms: list[str] = []
+    if expand_terms:
+        with contextlib.suppress(FileNotFoundError):
+            glossary = load_manifest(scholar_id, base_dir).term_glossary
+            expanded_terms = expand_query_with_glossary(query, glossary)
+
     with _open_store(scholar_id, base_dir) as store:
         hits = search_corpus(
             store,
@@ -234,9 +350,14 @@ def cmd_search(
             categories=categories,
             core_first=core_first,
             limit=limit,
+            glossary=glossary,
+            expand_terms=expand_terms,
         )
     if as_json:
-        _emit({"scholar_id": scholar_id, "query": query, "mode": mode, "hits": hits}, as_json=True)
+        payload: dict[str, Any] = {"scholar_id": scholar_id, "query": query, "mode": mode, "hits": hits}
+        if expand_terms:
+            payload["expanded_terms"] = expanded_terms
+        _emit(payload, as_json=True)
         return
     if not hits:
         console.print(f"No matches for '{query}'.")
@@ -309,13 +430,16 @@ def cmd_verify(
         _emit(report, as_json=True)
     else:
         status_label = "[bold green]PASS[/bold green]" if report["ok"] else "[bold red]FAIL[/bold red]"
+        anc_only = report.get("anchor_only", 0)
+        anc_suffix = f", {anc_only} ANCHOR_ONLY" if anc_only > 0 else ""
         console.print(
             f"Verification {status_label}: {report['passed']} PASS, "
-            f"{report['warned']} WARN, {report['failed']} FAIL "
+            f"{report['warned']} WARN, {report['failed']} FAIL{anc_suffix} "
             f"(total {report['total_claims']})"
         )
+        color_map = {"PASS": "green", "ANCHOR_ONLY": "cyan", "WARN": "yellow", "FAIL": "red"}
         for item in report["items"]:
-            color = {"PASS": "green", "WARN": "yellow", "FAIL": "red"}[item["status"]]
+            color = color_map[item["status"]]
             score_str = f" score={item['score']}" if item["score"] is not None else ""
             cite_ref = escape(f"[@{item['work_key']}#{item['anchor']}]")
             console.print(
@@ -351,7 +475,7 @@ def cmd_compile(
             _emit({"ok": False, "error": str(exc), "verification": exc.report}, as_json=True)
         else:
             console.print(f"[bold red]Compile blocked:[/bold red] {escape(str(exc))}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
 
     if as_json:
         _emit(result, as_json=True)
@@ -402,11 +526,16 @@ def cmd_cross_search(
         "--core-first/--no-core-first",
         help="Boost canonical core treatises over lectures/nachlass/secondary works",
     ),
+    expand_terms: bool = typer.Option(
+        False,
+        "--expand-terms",
+        help="Auto-expand query using each scholar manifest's term_glossary",
+    ),
     limit: int = typer.Option(15, "--limit", help="Maximum total hits"),
     base_dir: Path | None = typer.Option(None, "--base-dir", help="Repository root directory"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact machine-readable JSON"),
 ) -> None:
-    """Federated search across all (or selected) scholar databases for problem-driven research."""
+    """Federated search across all (or selected) scholar databases via cross-scholar RRF."""
     scholar_list = [s.strip() for s in scholars.split(",") if s.strip()] if scholars else None
     categories = [c.strip() for c in category.split(",") if c.strip()] if category else None
     result = search_across_scholars(
@@ -418,6 +547,7 @@ def cmd_cross_search(
         language=language,
         categories=categories,
         core_first=core_first,
+        expand_terms=expand_terms,
         total_limit=limit,
     )
     if as_json:
@@ -449,13 +579,16 @@ def cmd_topic_verify(
         _emit(report, as_json=True)
     else:
         status_label = "[bold green]PASS[/bold green]" if report["ok"] else "[bold red]FAIL[/bold red]"
+        anc_only = report.get("anchor_only", 0)
+        anc_suffix = f", {anc_only} ANCHOR_ONLY" if anc_only > 0 else ""
         console.print(
             f"Topic Verification {status_label}: {report['passed']} PASS, "
-            f"{report['warned']} WARN, {report['failed']} FAIL "
+            f"{report['warned']} WARN, {report['failed']} FAIL{anc_suffix} "
             f"| Pending leads: {report['pending_verification_count']}"
         )
+        color_map = {"PASS": "green", "ANCHOR_ONLY": "cyan", "WARN": "yellow", "FAIL": "red"}
         for item in report["items"]:
-            color = {"PASS": "green", "WARN": "yellow", "FAIL": "red"}[item["status"]]
+            color = color_map[item["status"]]
             cite_ref = escape(f"[@{item['work_key']}#{item['anchor']}]")
             score_str = f" score={item['score']}" if item["score"] is not None else ""
             console.print(
@@ -492,7 +625,7 @@ def cmd_render(
         )
     except FileNotFoundError as exc:
         typer.echo(f"Error: {exc}", err=True)
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
     if as_json:
         _emit(result, as_json=True)
         return

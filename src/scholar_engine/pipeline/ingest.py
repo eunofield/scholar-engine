@@ -132,7 +132,7 @@ def ingest_scholar(
                     from scholar_engine.db.vector import index_work_vectors
 
                     stats["vector_count"] = index_work_vectors(store, bundle.work.work_id)
-                except Exception as exc:
+                except (RuntimeError, ValueError, OSError, ImportError) as exc:
                     stats["vector_count"] = 0
                     bundle.warnings.append(f"Vector indexing skipped: {exc}")
             ingested.append(stats)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,7 @@ from scholar_engine.verify.quote_verifier import extract_citations, verify_singl
 
 _SLUG_RE = re.compile(r"[^a-zA-Z0-9_\-\u4e00-\u9fff]+")
 _PENDING_VERIFY_RE = re.compile(r"\[(?:待核验|TODO-VERIFY)\s*[:：]\s*([^\]]+)\]")
+_INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
 
 def _slugify(value: str) -> str:
@@ -45,7 +46,7 @@ def init_topic_workspace(
         fm = {
             "topic": safe_slug,
             "question": question,
-            "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "created_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "scholars": related_scholars,
             "status": "active",
             "tags": ["scholar-engine", "problem-driven", safe_slug],
@@ -111,11 +112,26 @@ def verify_topic_draft(
     """
     root = Path(base_dir) if base_dir is not None else Path.cwd()
     text = Path(draft_path).read_text(encoding="utf-8")
-    target_scholars = scholars if scholars else discover_ingested_scholars(root)
+    target_scholars = scholars or discover_ingested_scholars(root)
 
     pending_leads: list[dict[str, Any]] = []
+    in_fence = False
+    fence_marker = ""
     for lineno, line in enumerate(text.splitlines(), start=1):
-        for m in _PENDING_VERIFY_RE.finditer(line):
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            marker = stripped[:3]
+            if not in_fence:
+                in_fence = True
+                fence_marker = marker
+            elif stripped.startswith(fence_marker):
+                in_fence = False
+                fence_marker = ""
+            continue
+        if in_fence:
+            continue
+        masked_line = _INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), line)
+        for m in _PENDING_VERIFY_RE.finditer(masked_line):
             pending_leads.append({"line_num": lineno, "note": m.group(1).strip()})
 
     claims = extract_citations(text)
@@ -125,6 +141,7 @@ def verify_topic_draft(
             "ok": True,
             "total_claims": 0,
             "passed": 0,
+            "anchor_only": 0,
             "warned": 0,
             "failed": 0,
             "items": [],
@@ -178,6 +195,7 @@ def verify_topic_draft(
             st.close()
 
     passed = sum(1 for i in all_items if i["status"] == "PASS")
+    anchor_only = sum(1 for i in all_items if i["status"] == "ANCHOR_ONLY")
     warned = sum(1 for i in all_items if i["status"] == "WARN")
     failed = sum(1 for i in all_items if i["status"] == "FAIL")
 
@@ -186,6 +204,7 @@ def verify_topic_draft(
         "ok": failed == 0,
         "total_claims": len(all_items),
         "passed": passed,
+        "anchor_only": anchor_only,
         "warned": warned,
         "failed": failed,
         "items": all_items,
