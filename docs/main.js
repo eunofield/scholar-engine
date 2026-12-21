@@ -77,6 +77,7 @@
       footer_copy: "© 2026 Eunofield · ScholarEngine (PolyForm Noncommercial 1.0.0)",
       footer_demo: "Sample Research Note",
       footer_skill: "AI Protocol (SKILL.md)",
+      footer_support: "Support",
     },
   };
 

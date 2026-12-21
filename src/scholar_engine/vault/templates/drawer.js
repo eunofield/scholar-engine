@@ -449,4 +449,93 @@
       }
     }
   });
+
+
+  // Gentle, non-blocking support reminder after sustained usage (>= 14 days and >= 5 opens)
+  (function initSupportBar() {
+    try {
+      if (window.self !== window.top) return;
+    } catch (_) {
+      return;
+    }
+    const STORAGE_KEY = "eunofield_scholar_engine_usage_v1";
+    const MIN_DAYS = 14;
+    const MIN_OPENS = 5;
+    const SNOOZE_DAYS = 30;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    let state = null;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch (_) {
+      return;
+    }
+    const now = Date.now();
+    if (!state || typeof state !== "object") {
+      state = { firstSeen: now, opens: 0, dismissed: false, snoozeUntil: 0 };
+    }
+    state.opens = (Number(state.opens) || 0) + 1;
+    if (!state.firstSeen) state.firstSeen = now;
+    const save = () => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    };
+    save();
+
+    if (state.dismissed) return;
+    if (state.snoozeUntil && now < state.snoozeUntil) return;
+    if (state.opens < MIN_OPENS) return;
+    if (now - state.firstSeen < MIN_DAYS * DAY_MS) return;
+
+    if (document.getElementById("euno-support-bar")) return;
+    const bar = document.createElement("aside");
+    bar.id = "euno-support-bar";
+    bar.className = "euno-support-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "支持项目");
+
+    const text = document.createElement("div");
+    text.className = "euno-support-text";
+    text.textContent =
+      "ScholarEngine 已陪伴你完成多次原典阅读与核验。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield 了解背后的愿景。";
+
+    const actions = document.createElement("div");
+    actions.className = "euno-support-actions";
+
+    const supportLink = document.createElement("a");
+    supportLink.className = "euno-support-btn is-primary";
+    supportLink.href = "https://eunofield.com";
+    supportLink.target = "_blank";
+    supportLink.rel = "noopener noreferrer";
+    supportLink.textContent = "支持与了解 Eunofield ↗";
+
+    const laterBtn = document.createElement("button");
+    laterBtn.type = "button";
+    laterBtn.className = "euno-support-dismiss";
+    laterBtn.textContent = "以后再说";
+    laterBtn.addEventListener("click", () => {
+      state.snoozeUntil = Date.now() + SNOOZE_DAYS * DAY_MS;
+      save();
+      bar.hidden = true;
+    });
+
+    const neverBtn = document.createElement("button");
+    neverBtn.type = "button";
+    neverBtn.className = "euno-support-dismiss";
+    neverBtn.textContent = "不再提示";
+    neverBtn.addEventListener("click", () => {
+      state.dismissed = true;
+      save();
+      bar.hidden = true;
+    });
+
+    actions.appendChild(supportLink);
+    actions.appendChild(laterBtn);
+    actions.appendChild(neverBtn);
+    bar.appendChild(text);
+    bar.appendChild(actions);
+    document.body.appendChild(bar);
+  })();
 })();
