@@ -115,4 +115,4 @@ uv run scholar ingest plato
 
 ## 支持项目
 
-如果 ScholarEngine 对你的阅读与研究有所帮助，欢迎前往 [Eunofield](https://eunofield.com) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
+如果 ScholarEngine 对你的阅读与研究有所帮助，欢迎前往 [Eunofield](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。

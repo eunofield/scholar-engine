@@ -506,7 +506,7 @@
 
     const supportLink = document.createElement("a");
     supportLink.className = "euno-support-btn is-primary";
-    supportLink.href = "https://eunofield.com";
+    supportLink.href = "https://eunofield.com/support";
     supportLink.target = "_blank";
     supportLink.rel = "noopener noreferrer";
     supportLink.textContent = "支持与了解 Eunofield ↗";
