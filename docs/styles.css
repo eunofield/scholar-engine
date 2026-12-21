@@ -99,10 +99,35 @@ a {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: baseline;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wordmark-zh {
+  display: none;
+}
+
+html[lang="zh-Hans"] .wordmark-zh {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+html[lang="zh-Hans"] .wordmark-zh::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.9em;
+  margin: 0 0.55rem;
+  background-color: var(--border);
 }
 
 .site-nav {
@@ -674,6 +699,12 @@ a {
   }
 
   .site-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  html[lang="zh-Hans"] .wordmark-zh {
     display: none;
   }
 }
