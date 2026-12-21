@@ -1,4 +1,4 @@
-# ScholarEngine (v2.3)
+# ScholarEngine · 学术引擎 (v2.3)
 
 > **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 商业使用需授权）
 

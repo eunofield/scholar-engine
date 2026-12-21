@@ -644,6 +644,54 @@
       .toc-link, .source-drawer, .drawer-backdrop { transition: none; }
     }
 
+    .footer-support-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-support-link:hover {
+      text-decoration: underline;
+    }
+    .euno-support-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 950;
+      max-width: min(740px, calc(100vw - 24px));
+      width: max-content;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(31, 92, 72, 0.24);
+      background: rgba(248, 250, 249, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 26px rgba(19, 32, 27, 0.12);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .euno-support-bar[hidden] { display: none; }
+    .euno-support-text { flex: 1 1 260px; color: #2A3B34; }
+    .euno-support-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .euno-support-btn {
+      display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    }
+    .euno-support-btn.is-primary { background: var(--accent); border-color: var(--accent); color: #F7F9F8; }
+    .euno-support-btn.is-primary:hover { background: #164636; color: #FFFFFF; }
+    .euno-support-dismiss {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; padding: 4px 6px; cursor: pointer;
+    }
+    .euno-support-dismiss:hover { color: var(--ink); text-decoration: underline; }
+    @media print { .euno-support-bar { display: none !important; } }
+
   </style>
 </head>
 <body>
@@ -874,7 +922,7 @@
 </ul>
 
       <div class="footer-note">
-        源文件：<code>vault/topics/what-is-causality/ledger.md</code> · 由 ScholarEngine v2.3 本地离线渲染（改稿请编辑原 Markdown 底稿）。
+        源文件：<code>vault/topics/what-is-causality/ledger.md</code> · 由 ScholarEngine v2.3 本地离线渲染（改稿请编辑原 Markdown 底稿）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" class="footer-support-link">支持项目 · Eunofield（晴旷）↗</a>
       </div>
     </main>
   </div>
@@ -1379,6 +1427,95 @@
       }
     }
   });
+
+
+  // Gentle, non-blocking support reminder after sustained usage (>= 14 days and >= 5 opens)
+  (function initSupportBar() {
+    try {
+      if (window.self !== window.top) return;
+    } catch (_) {
+      return;
+    }
+    const STORAGE_KEY = "eunofield_scholar_engine_usage_v1";
+    const MIN_DAYS = 14;
+    const MIN_OPENS = 5;
+    const SNOOZE_DAYS = 30;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    let state = null;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch (_) {
+      return;
+    }
+    const now = Date.now();
+    if (!state || typeof state !== "object") {
+      state = { firstSeen: now, opens: 0, dismissed: false, snoozeUntil: 0 };
+    }
+    state.opens = (Number(state.opens) || 0) + 1;
+    if (!state.firstSeen) state.firstSeen = now;
+    const save = () => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    };
+    save();
+
+    if (state.dismissed) return;
+    if (state.snoozeUntil && now < state.snoozeUntil) return;
+    if (state.opens < MIN_OPENS) return;
+    if (now - state.firstSeen < MIN_DAYS * DAY_MS) return;
+
+    if (document.getElementById("euno-support-bar")) return;
+    const bar = document.createElement("aside");
+    bar.id = "euno-support-bar";
+    bar.className = "euno-support-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "支持项目");
+
+    const text = document.createElement("div");
+    text.className = "euno-support-text";
+    text.textContent =
+      "ScholarEngine 已陪伴你完成多次原典阅读与核验。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield（晴旷）了解背后的愿景。";
+
+    const actions = document.createElement("div");
+    actions.className = "euno-support-actions";
+
+    const supportLink = document.createElement("a");
+    supportLink.className = "euno-support-btn is-primary";
+    supportLink.href = "https://eunofield.com/support";
+    supportLink.target = "_blank";
+    supportLink.rel = "noopener noreferrer";
+    supportLink.textContent = "支持与了解 Eunofield ↗";
+
+    const laterBtn = document.createElement("button");
+    laterBtn.type = "button";
+    laterBtn.className = "euno-support-dismiss";
+    laterBtn.textContent = "以后再说";
+    laterBtn.addEventListener("click", () => {
+      state.snoozeUntil = Date.now() + SNOOZE_DAYS * DAY_MS;
+      save();
+      bar.hidden = true;
+    });
+
+    const neverBtn = document.createElement("button");
+    neverBtn.type = "button";
+    neverBtn.className = "euno-support-dismiss";
+    neverBtn.textContent = "不再提示";
+    neverBtn.addEventListener("click", () => {
+      state.dismissed = true;
+      save();
+      bar.hidden = true;
+    });
+
+    actions.appendChild(supportLink);
+    actions.appendChild(laterBtn);
+    actions.appendChild(neverBtn);
+    bar.appendChild(text);
+    bar.appendChild(actions);
+    document.body.appendChild(bar);
+  })();
 })();
 
   </script>
