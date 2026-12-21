@@ -74,7 +74,7 @@
       cmd1_t: "Init & Ingest",
       cmd2_t: "Topic Ledger & Cross-Search",
       cmd3_t: "HTML Render & Verify",
-      footer_copy: "© 2026 Eunofield · ScholarEngine (MIT License)",
+      footer_copy: "© 2026 Eunofield · ScholarEngine (PolyForm Noncommercial 1.0.0)",
       footer_demo: "Sample Research Note",
       footer_skill: "AI Protocol (SKILL.md)",
     },
