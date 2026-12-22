@@ -39,7 +39,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 app = typer.Typer(
     name="scholar",
-    help="ScholarEngine v2.3: Primary-source corpus engine and deterministic quote verifier.",
+    help="ScholarEngine v2.3 (by Eunofield · https://scholar.eunofield.com): Primary-source corpus engine and deterministic quote verifier. Source-available, free for personal & noncommercial use.",
     no_args_is_help=True,
 )
 preset_app = typer.Typer(

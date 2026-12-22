@@ -5,6 +5,7 @@
       nav_sources: "Books & Sources",
       nav_features: "Capabilities",
       nav_developers: "Developers",
+      hero_eyebrow: "By Eunofield ↗",
       hero_title: "An AI research workbench built for humanities and philosophy.",
       hero_subtitle:
         "No technical background required. Ask your AI assistant to organize question-based notes, compare original texts with translations by standard pagination, check every direct quote, and build clean offline reading pages.",

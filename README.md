@@ -1,6 +1,6 @@
 # 学术引擎 · ScholarEngine (v2.3)
 
-> **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 商业使用需授权）
+> **出品方**：[晴旷之野（Eunofield）](https://eunofield.com) · **官网**：[scholar.eunofield.com](https://scholar.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 严禁有偿倒卖，商业使用需授权）
 
 源码公开（个人非商业免费）、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
 
