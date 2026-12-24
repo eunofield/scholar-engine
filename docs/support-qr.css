@@ -8,7 +8,11 @@
 .ef-qr-title{margin:0 0 6px;font-size:22px;letter-spacing:.08em}
 .ef-qr-sub{margin:0;font-size:14px}
 .ef-qr-sub-en{margin:4px 0 0;font-size:12px;color:#52605A}
-.ef-qr-img{width:230px;height:auto;margin:16px auto 6px;display:block;background:#fff;border-radius:8px}
+.ef-qr-amounts{display:flex;gap:8px;justify-content:center;margin:16px 0 2px}
+.ef-qr-amount{flex:1;padding:9px 0;border:1.5px solid #1E5643;border-radius:999px;background:transparent;color:#174536;font-size:15px;cursor:pointer;font-family:inherit}
+.ef-qr-amount:hover{background:rgba(30,86,67,.08)}
+.ef-qr-amount.is-active{background:#174536;color:#F8F8F5}
+.ef-qr-img{width:230px;height:auto;margin:12px auto 6px;display:block;background:#fff;border-radius:8px}
 .ef-qr-btn{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:#1E5643;color:#F8F8F5;text-decoration:none;font-size:15px}
 .ef-qr-btn:hover{background:#174536}
 .ef-qr-note{margin:14px 0 0;font-size:12px;line-height:1.6;color:#52605A}
