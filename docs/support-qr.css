@@ -1,15 +1,15 @@
 .ef-qr-overlay{position:fixed;inset:0;background:rgba(20,24,20,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
 .ef-qr-overlay.is-open{display:flex}
-.ef-qr-card{position:relative;background:#fbf9f4;color:#22271f;border-radius:16px;max-width:340px;width:100%;padding:28px 24px 20px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28);font-family:inherit}
-.ef-qr-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#6b7263;padding:4px}
-.ef-qr-brand{margin:0 0 8px;font-size:13px;letter-spacing:.04em;color:#3d5a3a}
-.ef-qr-brand a{color:#3d5a3a;text-decoration:none}
+.ef-qr-card{position:relative;background:#F8F8F5;color:#14211C;border-radius:16px;max-width:340px;width:100%;padding:28px 24px 20px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28);font-family:inherit}
+.ef-qr-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#52605A;padding:4px}
+.ef-qr-brand{margin:0 0 8px;font-size:13px;letter-spacing:.04em;color:#1E5643}
+.ef-qr-brand a{color:#1E5643;text-decoration:none}
 .ef-qr-brand a:hover{text-decoration:underline}
 .ef-qr-title{margin:0 0 6px;font-size:22px;letter-spacing:.08em}
 .ef-qr-sub{margin:0;font-size:14px}
-.ef-qr-sub-en{margin:4px 0 0;font-size:12px;color:#6b7263}
+.ef-qr-sub-en{margin:4px 0 0;font-size:12px;color:#52605A}
 .ef-qr-img{width:230px;height:auto;margin:16px auto 6px;display:block;background:#fff;border-radius:8px}
-.ef-qr-btn{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:#3d5a3a;color:#fbf9f4;text-decoration:none;font-size:15px}
-.ef-qr-btn:hover{background:#2f472d}
-.ef-qr-note{margin:14px 0 0;font-size:12px;line-height:1.6;color:#6b7263}
-.ef-qr-note a{color:#3d5a3a}
+.ef-qr-btn{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:#1E5643;color:#F8F8F5;text-decoration:none;font-size:15px}
+.ef-qr-btn:hover{background:#174536}
+.ef-qr-note{margin:14px 0 0;font-size:12px;line-height:1.6;color:#52605A}
+.ef-qr-note a{color:#1E5643}

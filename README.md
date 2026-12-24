@@ -1,6 +1,6 @@
 # 学术引擎 · ScholarEngine (v2.3)
 
-> **出品方**：[晴旷之野（Eunofield）](https://eunofield.com) · **官网**：[scholar.eunofield.com](https://scholar.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 严禁有偿倒卖，商业使用需授权）
+> **出品方**：[Eunofield · 晴旷之野](https://eunofield.com) · **官网**：[scholar.eunofield.com](https://scholar.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 严禁有偿倒卖，商业使用需授权）
 
 源码公开（个人非商业免费）、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
 
@@ -115,4 +115,4 @@ uv run scholar ingest plato
 
 ## 支持项目
 
-如果学术引擎（ScholarEngine）对你的阅读与研究有所帮助，欢迎前往 [晴旷之野（Eunofield）](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
+如果学术引擎（ScholarEngine）对你的阅读与研究有所帮助，欢迎前往 [Eunofield · 晴旷之野](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。

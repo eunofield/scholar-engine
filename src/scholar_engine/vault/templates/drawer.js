@@ -499,7 +499,7 @@
     const text = document.createElement("div");
     text.className = "euno-support-text";
     text.textContent =
-      "学术引擎（ScholarEngine）已陪伴你完成多次原典阅读与核验。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到晴旷之野（Eunofield）了解背后的愿景。";
+      "学术引擎（ScholarEngine）已陪伴你完成多次原典阅读与核验。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield 晴旷之野了解背后的愿景。";
 
     const actions = document.createElement("div");
     actions.className = "euno-support-actions";
@@ -509,7 +509,7 @@
     supportLink.href = "https://eunofield.com/support";
     supportLink.target = "_blank";
     supportLink.rel = "noopener noreferrer";
-    supportLink.textContent = "支持与了解晴旷之野 ↗";
+    supportLink.textContent = "支持与了解 Eunofield 晴旷之野 ↗";
 
     const laterBtn = document.createElement("button");
     laterBtn.type = "button";

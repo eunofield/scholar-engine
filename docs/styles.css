@@ -1,15 +1,15 @@
 :root {
-  --bg: #F7F9F8;
-  --bg-subtle: #EEF3F0;
+  --bg: #F8F8F5;
+  --bg-subtle: #EFEFE9;
   --surface: #FFFFFF;
-  --ink: #13201B;
-  --ink-muted: #485B53;
-  --accent: #1F5C48;
-  --accent-hover: #164636;
-  --border: rgba(19, 32, 27, 0.11);
-  --header-bg: rgba(247, 249, 248, 0.92);
-  --code-bg: #15221D;
-  --code-ink: #ECF3F0;
+  --ink: #14211C;
+  --ink-muted: #52605A;
+  --accent: #1E5643;
+  --accent-hover: #174536;
+  --border: rgba(20, 33, 28, 0.11);
+  --header-bg: rgba(248, 248, 245, 0.92);
+  --code-bg: #14211C;
+  --code-ink: #F8F8F5;
 
   --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", Georgia, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -211,7 +211,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   padding: clamp(6.5rem, 11vw, 8.25rem) 0 clamp(3.5rem, 6vw, 5rem);
   border-bottom: 1px solid var(--border);
   background:
-    radial-gradient(960px 420px at 50% -10%, rgba(31, 92, 72, 0.11), transparent 72%),
+    radial-gradient(960px 420px at 50% -10%, rgba(23, 69, 54, 0.10), transparent 72%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-subtle) 100%);
 }
 

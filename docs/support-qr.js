@@ -15,12 +15,12 @@
     overlay.innerHTML =
       '<div class="ef-qr-card">' +
       '<button type="button" class="ef-qr-close" aria-label="关闭 Close">&times;</button>' +
-      '<p class="ef-qr-brand"><a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">晴旷之野 · Eunofield</a>' +
+      '<p class="ef-qr-brand"><a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">Eunofield · 晴旷之野</a>' +
       ' · <a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">eunofield.com</a></p>' +
       '<h2 class="ef-qr-title">赞赏助力</h2>' +
       '<p class="ef-qr-sub">微信 / 支付宝扫码，单次赞赏 1 / 5 / 10 元</p>' +
       '<p class="ef-qr-sub-en">Scan with WeChat Pay or Alipay — one-time support of ¥1 / ¥5 / ¥10</p>' +
-      '<img class="ef-qr-img" alt="晴旷之野 Eunofield 赞赏助力二维码 Afdian QR code">' +
+      '<img class="ef-qr-img" alt="Eunofield 晴旷之野 赞赏助力二维码 Afdian QR code">' +
       '<a class="ef-qr-btn" data-no-qr="1" target="_blank" rel="noopener noreferrer">打开赞赏页 &rarr;</a>' +
       '<p class="ef-qr-note">自愿赞赏，非慈善捐赠，不授予商业许可。' +
       '<a data-no-qr="1" href="' + SUPPORT_URL + '">其他支持方式见支持页</a><br>' +
