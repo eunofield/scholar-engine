@@ -25,7 +25,7 @@
     selected = tier;
     if (!overlay) return;
     overlay.querySelector(".ef-qr-img").src =
-      qrBase + "afdian-qr-" + tier.amount + ".png?v=20261224c";
+      qrBase + "afdian-qr-" + tier.amount + ".png?v=20261224d";
     overlay.querySelector(".ef-qr-img").alt =
       "Eunofield 晴旷之野 赞赏 ¥" + tier.amount + " 二维码 Afdian QR code";
     overlay.querySelector(".ef-qr-btn").href = orderUrl(tier);
@@ -53,11 +53,10 @@
       ' · <a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">eunofield.com</a></p>' +
       '<h2 class="ef-qr-title">赞赏助力</h2>' +
       '<p class="ef-qr-sub">选一个金额，微信 / 支付宝扫码即可，单次赞赏</p>' +
-      '<p class="ef-qr-sub-en">Pick an amount, then scan with WeChat Pay or Alipay — one-time support</p>' +
-      '<div class="ef-qr-amounts" role="group" aria-label="赞赏金额 Amount">' + amounts + "</div>" +
-      '<img class="ef-qr-img" alt="Eunofield 晴旷之野 赞赏二维码 Afdian QR code">' +
+      '<div class="ef-qr-amounts" role="group" aria-label="赞赏金额">' + amounts + "</div>" +
+      '<img class="ef-qr-img" alt="Eunofield 晴旷之野 赞赏二维码">' +
       '<a class="ef-qr-btn" data-no-qr="1" target="_blank" rel="noopener noreferrer">打开赞赏页 &rarr;</a>' +
-      '<p class="ef-qr-note"><a data-no-qr="1" href="' + SUPPORT_URL + '">其他支持方式见支持页 · Other ways to support</a></p>' +
+      '<p class="ef-qr-note"><a data-no-qr="1" href="' + SUPPORT_URL + '">其他支持方式见支持页</a></p>' +
       "</div>";
     overlay.addEventListener("click", function (e) {
       var amt = e.target.closest && e.target.closest(".ef-qr-amount");
