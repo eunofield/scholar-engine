@@ -40,7 +40,7 @@ Run once after cloning/initializing ScholarEngine (or whenever the user asks abo
    - 【原典正文】 (`passages.text_raw`)
    - 【作者原注】 (`notes.note_layer == "authorial"`)
    - 【编者/校勘/译者注】 (`apparatus` / `editorial` / `translator`) — never attribute translator or apparatus notes to the author.
-   - 【综合阐释】 (your own synthesis)
+   - 【综合阐释】 (your own synthesis — must be **self-contained**: explain every required concept, distinction, premise, and competing view clearly in-text before citing, passing the "delete-all-references" test rather than outsourcing explanation to "see X" parentheticals)
 5. **Mandatory deterministic verification gate**:
    - Mark all direct quotes inline as `「直接引文」[@work_key#canonical_anchor]`.
    - Write the draft to a temporary file and run `uv run scholar verify {scholar_id} {tmp_draft.md}`.
