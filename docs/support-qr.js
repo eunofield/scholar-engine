@@ -49,8 +49,6 @@
     overlay.innerHTML =
       '<div class="ef-qr-card">' +
       '<button type="button" class="ef-qr-close" aria-label="关闭 Close">&times;</button>' +
-      '<p class="ef-qr-brand"><a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">Eunofield · 晴旷之野</a>' +
-      ' · <a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">eunofield.com</a></p>' +
       '<h2 class="ef-qr-title">赞赏助力</h2>' +
       '<p class="ef-qr-sub">选一个金额，微信 / 支付宝扫码即可，单次赞赏</p>' +
       '<div class="ef-qr-amounts" role="group" aria-label="赞赏金额">' + amounts + "</div>" +
