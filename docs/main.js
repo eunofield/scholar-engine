@@ -78,6 +78,9 @@
       footer_copy: "© 2026 Eunofield · ScholarEngine (PolyForm Noncommercial 1.0.0)",
       footer_demo: "Sample Research Note",
       footer_skill: "AI Protocol (SKILL.md)",
+      support_sec_title: "Free Access & Support",
+      support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated—it helps the author continue developing and maintaining quality work so that more people can benefit.",
+      support_sec_cta: "Ways to support →",
       footer_support: "Support",
     },
   };
