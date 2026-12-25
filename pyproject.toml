@@ -7,7 +7,7 @@ name = "scholar-engine"
 version = "2.3.0"
 description = "Source-available, cross-disciplinary primary-source reading and philological verification engine."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = [
     "typer>=0.12.0",
