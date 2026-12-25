@@ -1,0 +1,32 @@
+name: CI (macOS)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly off-peak check (Sunday 03:17 UTC) to avoid GitHub macOS arm64 peak queue timeouts
+    - cron: "17 3 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Set up Python
+        run: uv python install 3.11
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Lint (ruff)
+        run: uv run --extra dev ruff check src tests scripts
+      - name: Run tests
+        run: uv run --extra dev pytest -q
