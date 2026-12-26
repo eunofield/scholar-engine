@@ -82,8 +82,82 @@
     return lang.indexOf("en") === 0 ? "en" : "zh";
   }
 
+  var IGNORE_KEY = "ef_pulse_ignore";
+  var toastTimer = null;
+
+  function showIgnoreToast(msg) {
+    function mount() {
+      var old = document.querySelector(".ef-pulse-toast");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var node = document.createElement("div");
+      node.className = "ef-pulse-toast";
+      node.setAttribute("role", "status");
+      node.setAttribute("aria-live", "polite");
+      node.textContent = msg;
+      document.body.appendChild(node);
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        if (node.parentNode) node.parentNode.removeChild(node);
+      }, 6000);
+    }
+    if (document.body) mount();
+    else document.addEventListener("DOMContentLoaded", mount, { once: true });
+  }
+
+  function setIgnoreCookie(enable) {
+    var host = window.location.hostname || "";
+    var isEf = /(^|\.)eunofield\.com$/.test(host);
+    var sec = window.location.protocol === "https:" ? "; Secure" : "";
+    var dom = isEf ? "; domain=.eunofield.com" : "";
+    if (enable) {
+      document.cookie = IGNORE_KEY + "=1" + dom + "; path=/; max-age=34560000; SameSite=Lax" + sec;
+    } else {
+      document.cookie = IGNORE_KEY + "=" + dom + "; path=/; max-age=0; SameSite=Lax" + sec;
+      document.cookie = IGNORE_KEY + "=; path=/; max-age=0; SameSite=Lax" + sec;
+    }
+  }
+
+  function syncIgnoreParam() {
+    try {
+      if (!window.URLSearchParams) return;
+      var params = new URLSearchParams(window.location.search || "");
+      var flag = params.get("ef_ignore");
+      if (flag !== "1" && flag !== "0") return;
+      if (flag === "1") {
+        setIgnoreCookie(true);
+        try { window.localStorage.setItem(IGNORE_KEY, "1"); } catch (_) {}
+        showIgnoreToast("已开启本机免统计：当前浏览器访问晴旷之野全部 5 个站点都不会再计入数据。");
+      } else {
+        setIgnoreCookie(false);
+        try { window.localStorage.removeItem(IGNORE_KEY); } catch (_) {}
+        showIgnoreToast("已恢复本机统计：当前浏览器将正常计入访问数据。");
+      }
+      params.delete("ef_ignore");
+      if (window.history && window.history.replaceState) {
+        var qs = params.toString();
+        var nextUrl = (window.location.pathname || "/") + (qs ? "?" + qs : "") + (window.location.hash || "");
+        window.history.replaceState(null, "", nextUrl);
+      }
+    } catch (_) {}
+  }
+
+  function isOwnerIgnored() {
+    try {
+      var hasCookie = /(?:^|;\s*)ef_pulse_ignore=1(?:;|$)/.test(document.cookie || "");
+      var hasStore = false;
+      try { hasStore = window.localStorage.getItem(IGNORE_KEY) === "1"; } catch (_) {}
+      if (hasCookie && !hasStore) {
+        try { window.localStorage.setItem(IGNORE_KEY, "1"); } catch (_) {}
+      }
+      return hasCookie || hasStore;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function sendPulse(ev, includeRef) {
     try {
+      if (isOwnerIgnored()) return;
       if (window.location.protocol !== "https:") return;
       if (!/(^|\.)eunofield\.com$/.test(window.location.hostname)) return;
       if (!navigator.sendBeacon) return;
@@ -342,6 +416,7 @@
     if (overlay) overlay.classList.remove("is-open");
   }
 
+  syncIgnoreParam();
   window.setTimeout(function () { sendPulse("pv", true); }, 0);
 
   document.addEventListener("click", function (e) {
