@@ -1,8 +1,8 @@
 # 学术引擎 · ScholarEngine (v2.3)
 
-> **制作**：[Eunofield · 晴旷之野](https://eunofield.com) · **官网**：[scholar.eunofield.com](https://scholar.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 严禁有偿倒卖，商业使用需授权）
+> **制作**：[Eunofield · 晴旷之野](https://eunofield.com) · **官网**：[scholar.eunofield.com](https://scholar.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人及非商业使用免费 · 商业使用欢迎联系）
 
-源码公开（个人非商业免费）、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
+源码公开（个人及非商业使用免费）、跨学科的通用学者原典研读与考据引擎（GitHub 模板仓库）。
 
 采用 **「核心 CLI + 轻量 SKILL.md」** 交互范式，统一将开源权威典籍（Perseus TEI-XML、汉籍リポジトリ KRP 等）与本地私有 PDF / Zotero 书库归一化到同一套 SQLite 中间表示层（Canonical Corpus IR），内置纯 Python 中文繁简互检（`opencc-python-reimplemented`）、跨版本平行对照、四层注释严格隔离、确定性引文核验，以及 Obsidian 兼容的复利笔记沉淀。
 
@@ -109,9 +109,8 @@ uv run scholar ingest plato
 
 本项目源码公开，采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（`PolyForm-Noncommercial-1.0.0`）：
 
-- **允许（免费）**：个人日常非商业使用、学术研究、教育与公益等非商业用途免费使用、复制与修改（须保留版权声明与协议链接）。
-- **禁止（未经书面商业授权）**：任何商业用途，包括有偿倒卖、改壳后挂赞赏码或付费引流分发、集成进商业产品或付费服务，以及企业商业部署。
-- **商业授权联系**：`hello@eunofield.com`
+- **免费使用**：个人日常、学术研究、教育与公益等非商业用途均可免费使用、复制与修改（须保留版权声明与协议链接）。
+- **商业使用**：如有企业部署、商业产品集成或其他商业使用需求，欢迎来信联系 `hello@eunofield.com` 沟通授权。
 
 ## 支持项目
 
