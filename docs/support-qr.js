@@ -8,6 +8,8 @@
   var PLAN_ID = "bdbeae66fe7c11f1b70552540083324c";
   var ITEM_URL = "https://afdian.com/item/" + PLAN_ID;
   var VERSION = "20261226a";
+  var PULSE_URL = "https://pulse.eunofield.com/e";
+  var PULSE_SITE = "scholar";
   var TIERS = [
     { amount: 1, label: "一点心意", sku: "bdc12c7cfe7c11f1835552540083324c" },
     { amount: 5, label: "随手支持", sku: "bdc36c3afe7c11f19ad052540083324c" },
@@ -78,6 +80,24 @@
   function currentLang() {
     var lang = (document.documentElement.lang || "zh").toLowerCase();
     return lang.indexOf("en") === 0 ? "en" : "zh";
+  }
+
+  function sendPulse(ev, includeRef) {
+    try {
+      if (window.location.protocol !== "https:") return;
+      if (!/(^|\.)eunofield\.com$/.test(window.location.hostname)) return;
+      if (!navigator.sendBeacon) return;
+      var payload = {
+        s: PULSE_SITE,
+        p: window.location.pathname || "/",
+        l: currentLang(),
+        e: ev
+      };
+      if (includeRef && document.referrer) {
+        try { payload.r = new URL(document.referrer).hostname; } catch (_) {}
+      }
+      navigator.sendBeacon(PULSE_URL, JSON.stringify(payload));
+    } catch (_) {}
   }
 
   function orderUrl(tier) {
@@ -194,6 +214,7 @@
 
   function copyBlurb() {
     if (!overlay) return;
+    sendPulse("share_copy");
     var t = COPY[currentLang()];
     var btn = overlay.querySelector(".ef-qr-copy-btn");
     var done = function () {
@@ -281,8 +302,19 @@
           return;
         }
         for (var i = 0; i < TIERS.length; i++) {
-          if (TIERS[i].amount === n) select(TIERS[i]);
+          if (TIERS[i].amount === n) {
+            select(TIERS[i]);
+            sendPulse("tier_click");
+          }
         }
+        return;
+      }
+      if (e.target.closest && e.target.closest(".ef-qr-action-btn")) {
+        sendPulse("github_click");
+        return;
+      }
+      if (e.target.closest && (e.target.closest(".ef-qr-btn") || e.target.closest('[data-ss="enAltLink"]'))) {
+        sendPulse("afdian_out");
         return;
       }
       if (e.target === overlay || e.target.closest(".ef-qr-close")) close();
@@ -301,6 +333,7 @@
     else syncCopy();
     select(null);
     overlay.classList.add("is-open");
+    if (currentMode === "support") sendPulse("support_open");
     var c = overlay.querySelector(".ef-qr-close");
     if (c) c.focus();
   }
@@ -308,6 +341,8 @@
   function close() {
     if (overlay) overlay.classList.remove("is-open");
   }
+
+  window.setTimeout(function () { sendPulse("pv", true); }, 0);
 
   document.addEventListener("click", function (e) {
     var shareEl = e.target.closest && e.target.closest("[data-open-share]");
