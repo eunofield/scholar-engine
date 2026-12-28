@@ -96,12 +96,27 @@
   const promptEn =
     "Please read AGENTS.md and skills/scholar-research/SKILL.md in https://github.com/eunofield/scholar-engine, clone and initialize ScholarEngine locally, and run `uv run scholar doctor --json` to check core tools and optional companions (Obsidian, Zotero 7, PDF parser, cross-lingual search). Then use a plain-language multi-select prompt to tell me what is ready vs. optional (always allowing 'Skip all and start researching now') and set up only what I choose. When assisting with my philosophy or humanities research: start a problem ledger under vault/topics/, mark any unindexed citation as [待核验: ...], verify all indexed [@work_key#anchor] quotes with scholar fetch and scholar topic-verify before citing, and run scholar render after each update to produce an offline HTML reading page.";
 
-  function applyLang(lang) {
-    document.documentElement.lang = lang === "en" ? "en" : "zh-Hans";
-    document.title = lang === "en" ? enTitle : zhTitle;
+  const STORAGE_KEY = "scholar_engine_site_lang";
+
+  function detectPreferredLang() {
+    const langs = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || ""];
+    for (const item of langs) {
+      if (String(item || "").toLowerCase().startsWith("zh")) {
+        return "zh";
+      }
+    }
+    return "en";
+  }
+
+  function applyLang(lang, persist = true) {
+    const target = lang === "en" ? "en" : "zh";
+    document.documentElement.lang = target === "en" ? "en" : "zh-Hans";
+    document.title = target === "en" ? enTitle : zhTitle;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
-      if (lang === "en" && I18N.en[key]) {
+      if (target === "en" && I18N.en[key]) {
         el.textContent = I18N.en[key];
       } else if (zhDefaults[key]) {
         el.textContent = zhDefaults[key];
@@ -109,18 +124,41 @@
     });
     const promptEl = document.getElementById("agent-prompt-text");
     if (promptEl) {
-      promptEl.textContent = lang === "en" ? promptEn : promptZh;
+      promptEl.textContent = target === "en" ? promptEn : promptZh;
     }
     document.querySelectorAll(".lang-option").forEach((btn) => {
-      const active = btn.getAttribute("data-lang") === lang;
+      const active = btn.getAttribute("data-lang") === target;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, target);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
   }
 
   document.querySelectorAll(".lang-option").forEach((btn) => {
-    btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang")));
+    btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang"), true));
   });
+
+  const params = new URLSearchParams(window.location.search);
+  const qLang = params.get("lang");
+  let savedLang = null;
+  try {
+    savedLang = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    savedLang = null;
+  }
+  if (qLang === "en" || qLang === "zh") {
+    applyLang(qLang, true);
+  } else if (savedLang === "en" || savedLang === "zh") {
+    applyLang(savedLang, false);
+  } else {
+    applyLang(detectPreferredLang(), false);
+  }
 
   const header = document.getElementById("site-header");
   if (header) {
