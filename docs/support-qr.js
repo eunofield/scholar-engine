@@ -64,7 +64,7 @@
       supportDescPrefix: "This project is free for personal and noncommercial use with no paywalls, so that cost does not stand in the way of thinking, learning, or creative work. When people who can comfortably spare a little choose to support—or simply share the work—they help sustain ongoing maintenance and keep these tools and readings open for everyone else. More works at ",
       supportDescSuffix: ".",
       brandText: "Eunofield ↗",
-      enStatus: "One-time or monthly support via PayPal or card on Ko-fi. Choose what fits the cost of living where you are — about 15–30 minutes of local wages is plenty.",
+      enStatus: "One-time or monthly support via PayPal or card on Ko-fi. Small gestures are warmly welcomed — the price of a bottle of water or a simple meal where you live is plenty. If money is tight, simply sharing this with someone who needs it means just as much.",
       enKofiBtn: "Support on Ko-fi ↗",
       enAltPrefix: "Using WeChat Pay or Alipay? ",
       enAltLink: "Support via Afdian →"
@@ -351,7 +351,7 @@
       '<p class="ef-qr-sub ef-qr-pick-hint" data-ss="supportPickHint"></p>' +
       '<div class="ef-qr-amounts" role="group">' + amountsHtml + "</div>" +
       '<p class="ef-qr-other-row"><a class="ef-qr-other-link" data-no-qr="1" target="_blank" rel="noopener noreferrer"></a></p>' +
-      '<p class="ef-qr-other-row"><a class="ef-qr-kofi-link" data-no-qr="1" target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/eunofield"></a></p>' +
+      '<p class="ef-qr-other-row"><a class="ef-qr-other-link ef-qr-kofi-link" data-no-qr="1" target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/eunofield"></a></p>' +
       '<div class="ef-qr-pay-panel">' +
       '<img class="ef-qr-img" width="136" height="136" alt="">' +
       '<div class="ef-qr-pay-body">' +
