@@ -1,13 +1,17 @@
 (() => {
   const I18N = {
     en: {
+      skip_link: "Skip to main content",
+      meta_desc: "ScholarEngine (by Eunofield): a local-first AI research workbench for humanities and philosophy. Organize question-based notes, compare originals and translations by canonical pagination, verify every direct quote word for word, and render clean offline reading pages.",
+      aria_home: "ScholarEngine home",
+      aria_nav: "Primary navigation",
+      aria_demo: "Open full sample research note",
       nav_howto: "How to Use",
       nav_sources: "Books & Sources",
       nav_features: "Capabilities",
       nav_developers: "Developers",
       nav_share: "Share",
       nav_support: "Support",
-      hero_eyebrow: "By Eunofield ↗",
       hero_title: "An AI research workbench built for humanities and philosophy.",
       hero_subtitle:
         "No technical background required. Ask your AI assistant to organize question-based notes, compare original texts with translations by standard pagination, check every direct quote, and build clean offline reading pages.",
@@ -92,6 +96,12 @@
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     zhDefaults[el.getAttribute("data-i18n")] = el.textContent;
   });
+  const zhAriaDefaults = {};
+  document.querySelectorAll("[data-aria-i18n]").forEach((el) => {
+    zhAriaDefaults[el.getAttribute("data-aria-i18n")] = el.getAttribute("aria-label") || "";
+  });
+  const metaDescEl = document.querySelector('meta[name="description"]');
+  const zhMetaDesc = metaDescEl ? metaDescEl.getAttribute("content") || "" : "";
 
   const zhTitle = document.title;
   const enTitle = "ScholarEngine · AI Research Workbench for Humanities & Philosophy";
@@ -123,6 +133,17 @@
         el.textContent = I18N.en[key];
       } else if (zhDefaults[key]) {
         el.textContent = zhDefaults[key];
+      }
+    });
+    if (metaDescEl) {
+      metaDescEl.setAttribute("content", target === "en" ? I18N.en.meta_desc : zhMetaDesc);
+    }
+    document.querySelectorAll("[data-aria-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-aria-i18n");
+      if (target === "en" && I18N.en[key]) {
+        el.setAttribute("aria-label", I18N.en[key]);
+      } else if (zhAriaDefaults[key]) {
+        el.setAttribute("aria-label", zhAriaDefaults[key]);
       }
     });
     const promptEl = document.getElementById("agent-prompt-text");
@@ -251,8 +272,11 @@
       if (btn.id !== "share-site-btn" && copied) {
         const key = btn.getAttribute("data-i18n");
         btn.textContent = isEn ? "Copied ✓" : "已复制 ✓";
-        setTimeout(() => {
-          btn.textContent = (isEn && I18N.en[key]) ? I18N.en[key] : (zhDefaults[key] || "分享");
+        if (btn._shareTimer) clearTimeout(btn._shareTimer);
+        btn._shareTimer = setTimeout(() => {
+          const curEn = document.documentElement.lang === "en";
+          btn.textContent = (curEn && I18N.en[key]) ? I18N.en[key] : (zhDefaults[key] || "分享");
+          btn._shareTimer = null;
         }, 1600);
       }
       if (shareFeedback) {
