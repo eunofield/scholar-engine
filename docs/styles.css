@@ -99,6 +99,7 @@ a {
 }
 
 .wordmark-emblem {
+  display: block;
   height: 0.62em;
   width: auto;
   flex-shrink: 0;
@@ -653,8 +654,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 0.9rem;
+margin-bottom: 0.9rem;
 }
 
 .stance-prose {
@@ -772,6 +772,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 }
 
 .footer-emblem {
+  display: block;
   height: 0.66em;
   width: auto;
   flex-shrink: 0;
@@ -820,10 +821,76 @@ html[lang="zh-Hans"] .wordmark-en::before {
   .site-header,
   .site-nav a,
   .lang-option,
-  .nav-gh,
   .btn,
   .stage-shell,
   .copy-btn {
     transition: none;
+  }
+}
+
+html {
+  scroll-padding-top: 80px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: 0.65rem 1.1rem;
+  background: var(--pine, #174536);
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-radius: 0 0 4px 0;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pine-clear, #1E5643);
+  outline-offset: 2px;
+}
+
+.site-header :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--sand, #C8B898);
+}
+
+@media (max-width: 920px) {
+  .site-nav {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 1rem;
+    white-space: nowrap;
+  }
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .site-nav a,
+  .site-nav button,
+  .lang-option,
+  .copy-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }

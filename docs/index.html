@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学术引擎 · ScholarEngine — 面向人文与哲学研究的 AI 协作工作台</title>
+  <title>学术引擎 · ScholarEngine：面向人文与哲学研究的 AI 协作工作台</title>
   <meta name="description" content="源码公开、个人及非商业使用免费、保存在自己电脑上的人文与哲学研究工作台：围绕研究问题积累笔记，按国际通行的原典页码对照外文原著与中译本，自动核对每一处直接引文，并生成清爽的离线阅读网页。">
-  <meta property="og:title" content="ScholarEngine · 学术引擎 — Eunofield 晴旷之野">
+  <meta property="og:title" content="学术引擎 · ScholarEngine · Eunofield 晴旷之野">
   <meta property="og:description" content="零技术门槛的人文与哲学 AI 研究工作台：问题研究台账、多版本原典对照、逐字引文核对，以及打开就能看的离线精读网页。">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://scholar.eunofield.com">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://scholar.eunofield.com/">
   <meta name="theme-color" content="#174536">
   <link rel="canonical" href="https://scholar.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=2.4.0">
+  <link rel="stylesheet" href="./styles.css?v=2.4.1">
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_link">跳至主要内容</a>
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#top" class="wordmark" aria-label="ScholarEngine home">
+      <a href="#top" class="wordmark" aria-label="学术引擎首页" data-aria-i18n="aria_home">
         <img class="wordmark-emblem" src="./eunofield-emblem-white-inline.svg" alt="" aria-hidden="true">
         <span class="wordmark-en">ScholarEngine</span><span class="wordmark-zh">学术引擎</span>
       </a>
-      <nav class="site-nav" aria-label="Primary navigation">
+      <nav class="site-nav" aria-label="主导航" data-aria-i18n="aria_nav">
         <a href="#howto" data-i18n="nav_howto">怎么用</a>
         <a href="#sources" data-i18n="nav_sources">支持哪些书和资料</a>
         <a href="#features" data-i18n="nav_features">能帮你做什么</a>
@@ -38,11 +41,10 @@
     </div>
   </header>
 
-  <main id="top">
+  <main id="main-content" tabindex="-1" id="top">
     <section class="hero">
       <div class="container">
         <div class="hero-center">
-          <a class="hero-eyebrow" href="https://eunofield.com" target="_blank" rel="noopener noreferrer" data-i18n="hero_eyebrow">制作：Eunofield 晴旷之野 ↗</a>
           <h1 class="hero-title" data-i18n="hero_title">面向人文与哲学研究的 AI 协作工作台。</h1>
           <p class="hero-subtitle" data-i18n="hero_subtitle">
             不用懂任何代码，让 AI 帮你围绕研究问题整理笔记、按标准页码对照外文原典与译本、逐字核对每一处引文，并生成双击就能看的离线阅读网页。
@@ -53,7 +55,7 @@
           </div>
         </div>
 
-        <a class="stage-shell" href="./demo.html" target="_blank" rel="noopener noreferrer" aria-label="Open rendered ledger demo">
+        <a class="stage-shell" href="./demo.html" target="_blank" rel="noopener noreferrer" aria-label="打开完整台账示例" data-aria-i18n="aria_demo">
           <div class="stage-bar">
             <span class="stage-dots"><span></span><span></span><span></span></span>
             <span data-i18n="preview_label">离线研究笔记示例 · 点击浏览完整阅读页</span>
@@ -141,7 +143,7 @@
 
         <div class="sources-grid">
           <article class="feature-item">
-            <h3 data-i18n="src1_t">欧美古典与德法哲学开源电子本</h3>
+            <h3 data-i18n="src1_t">欧美古典与德法哲学开放电子本</h3>
             <p data-i18n="src1_d">支持国外主流学术图书馆公开的古希腊语、拉丁语、德语经典底本，自动识别斯特方页码、贝克尔页码与康德 A/B 版页码。</p>
           </article>
           <article class="feature-item">
@@ -267,7 +269,7 @@ uv run scholar compile plato \
         </div>
         <div class="support-actions">
         <button type="button" class="btn btn-primary" id="share-site-btn" data-share-trigger data-i18n="share_sec_cta">分享给朋友</button>
-        <a class="btn btn-secondary" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">支持项目 →</a>
+        <a class="btn btn-secondary" href="https://eunofield.com/support?lang=zh" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">支持项目 →</a>
       </div>
       <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>
       </div>
@@ -289,6 +291,6 @@ uv run scholar compile plato \
     </div>
   </footer>
 
-  <script src="./main.js?v=2.4.0"></script>
+  <script src="./main.js?v=2.4.1"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
       mock_m1: "Original text and translation side by side, with apparatus, editorial & translator notes separated and one-click citation copy",
       status_pending: "Pending",
       mock_r2: 'David Lewis (1973), "Causation" (Copyrighted Journal Article)',
-      mock_m2: "Stays flagged until added locally—click to open an explanation popover and copy the bibliographic clue",
+      mock_m2: "Stays flagged until added locally; click to open an explanation popover and copy the bibliographic clue",
       preview_footer_l: "Verified vs. pending clearly separated · Works offline · Stays on your computer",
       preview_footer_r: "Open Full Sample ↗",
       howto_title: "No coding required: set up once, then work together in plain conversation",
@@ -68,7 +68,7 @@
       feat2_d: "Look up one standard page number to see the original text, translation, and separated author, editorial, and translator notes together.",
       feat3_t: "Verified quotes and unverified leads clearly separated by color",
       feat3_d: "Every direct quote is checked word for word against your local books; unchecked leads remain highlighted so nothing slips through.",
-      feat4_t: "Click any citation for a 4-layer source drawer—all files stay on your disk",
+      feat4_t: "Click any citation for a 4-layer source drawer; all files stay on your disk",
       feat4_d: "Every update produces a self-contained HTML page with a slide-over primary-source verification drawer and one-click citation copy (Short / Chinese Humanities / Chicago / GB/T 7714 / BibTeX), backed by plain-text Obsidian-ready files with zero lock-in.",
       stance_title: "Why We Built This",
       stance_p1: "Letting AI assist humans in more effective original thinking and inquiry.",
@@ -82,7 +82,7 @@
       footer_demo: "Sample Research Note",
       footer_skill: "AI Protocol (SKILL.md)",
       support_sec_title: "Free Access & Support",
-      support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated—it helps the author continue developing and maintaining quality work so that more people can benefit.",
+      support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated: it helps the author continue developing and maintaining quality work so that more people can benefit.",
       share_sec_cta: "Share with Friends",
       support_sec_cta: "Support →",
     },
@@ -135,7 +135,7 @@
       btn.setAttribute("aria-pressed", String(active));
     });
     document.querySelectorAll('a[href^="https://eunofield.com/support"]').forEach((a) => {
-      a.setAttribute("href", target === "zh" ? "https://eunofield.com/support?lang=zh" : "https://eunofield.com/support");
+      a.setAttribute("href", target === "zh" ? "https://eunofield.com/support?lang=zh" : "https://eunofield.com/support?lang=en");
     });
     if (persist) {
       try {
@@ -176,18 +176,44 @@
   }
 
   document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.dataset.origLabel = btn.textContent;
     btn.addEventListener("click", async () => {
       const target = document.getElementById(btn.getAttribute("data-copy-target"));
       if (!target) return;
+      const text = target.textContent.trim();
+      let copied = false;
       try {
-        await navigator.clipboard.writeText(target.textContent.trim());
-        const prev = btn.textContent;
-        btn.textContent = document.documentElement.lang === "en" ? "Copied ✓" : "已复制 ✓";
-        setTimeout(() => {
-          btn.textContent = prev;
-        }, 1600);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
       } catch {
-        // Fallback ignored in restricted contexts
+        copied = false;
+      }
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.className = "sr-only";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+      }
+      if (copied) {
+        const isEn = document.documentElement.lang === "en";
+        const key = btn.getAttribute("data-i18n");
+        btn.textContent = isEn ? "Copied ✓" : "已复制 ✓";
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          const curEn = document.documentElement.lang === "en";
+          btn.textContent = (curEn && key && I18N.en[key]) ? I18N.en[key] : (zhDefaults[key] || btn.dataset.origLabel);
+          btn._copyTimer = null;
+        }, 1600);
       }
     });
   });
@@ -212,8 +238,7 @@
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
+        ta.className = "sr-only";
         document.body.appendChild(ta);
         ta.select();
         try {
@@ -232,8 +257,8 @@
       }
       if (shareFeedback) {
         shareFeedback.textContent = copied
-          ? (isEn ? "Copied share note—feel free to pass it along." : "已复制推荐语，欢迎分享。")
-          : (isEn ? "Could not copy automatically—please share the page link." : "当前环境限制自动复制，可直接转发本页链接。");
+          ? (isEn ? "Copied share note; feel free to pass it along." : "已复制推荐语，欢迎分享。")
+          : (isEn ? "Could not copy automatically; please share the page link." : "当前环境限制自动复制，可直接转发本页链接。");
       }
     });
   });
