@@ -49,7 +49,7 @@
       src1_t: "Open Classical & European Editions",
       src1_d: "Supports open academic editions in Ancient Greek, Latin, and German, preserving Stephanus, Bekker, and Kant A/B pagination.",
       src2_t: "Classical Chinese Texts & Commentaries",
-      src2_d: "Preserves volume, chapter, and traditional inline commentary structure, with seamless search across simplified and traditional characters.",
+      src2_d: "Preserves volume, chapter, and traditional inline commentary structure, with unified search across simplified and traditional characters.",
       src3_t: "Scanned Academic PDF Books",
       src3_d: "Cleans running headers and broken hyphenated lines, and moves bottom footnotes into a separate commentary layer so reading stays uninterrupted.",
       src4_t: "Optional Zotero Library (AI-Guided Setup)",
