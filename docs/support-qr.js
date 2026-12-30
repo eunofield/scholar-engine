@@ -43,7 +43,8 @@
         return "已选 ¥" + tier.amount + "（" + tier.label + " · 单次赞赏），微信 / 支付宝扫码支付：";
       },
       payMeta: "由爱发电合规代收（单次赞赏、不自动续费），扫码后需手机号或邮箱简单验证。",
-      openBtn: "前往爱发电支付 ↗"
+      openBtn: "前往爱发电支付 ↗",
+      kofiLink: "没有微信 / 支付宝？通过 PayPal / 国际卡支持（Ko-fi）→"
     },
     en: {
       dialogLabel: "Support ScholarEngine",
@@ -63,7 +64,8 @@
       supportDescPrefix: "This project is free for personal and noncommercial use with no paywalls, so that cost does not stand in the way of thinking, learning, or creative work. When people who can comfortably spare a little choose to support—or simply share the work—they help sustain ongoing maintenance and keep these tools and readings open for everyone else. More works at ",
       supportDescSuffix: ".",
       brandText: "Eunofield ↗",
-      enStatus: "International voluntary tipping is not set up yet — sharing this project, starring on GitHub, or writing to hello@eunofield.com is the best support right now. For commercial licensing, please contact hello@eunofield.com.",
+      enStatus: "One-time or monthly support via PayPal or card on Ko-fi. Choose what fits the cost of living where you are — about 15–30 minutes of local wages is plenty.",
+      enKofiBtn: "Support on Ko-fi ↗",
       enAltPrefix: "Using WeChat Pay or Alipay? ",
       enAltLink: "Support via Afdian →"
     }
@@ -259,11 +261,13 @@
       var otherLink = overlay.querySelector(".ef-qr-other-link");
       otherLink.textContent = t.otherLink;
       otherLink.href = SUPPORT_URL + "?lang=zh";
+      overlay.querySelector(".ef-qr-kofi-link").textContent = t.kofiLink;
       overlay.querySelector(".ef-qr-btn").textContent = t.openBtn;
       overlay.querySelector(".ef-qr-pay-meta").textContent = t.payMeta;
       if (selected) overlay.querySelector(".ef-qr-pay-hint").textContent = t.payHint(selected);
     } else {
       overlay.querySelector('[data-ss="enStatus"]').textContent = t.enStatus;
+      overlay.querySelector('[data-ss="enKofiBtn"]').textContent = t.enKofiBtn;
       overlay.querySelector('[data-ss="enAltPrefix"]').textContent = t.enAltPrefix;
       var enAltLink = overlay.querySelector('[data-ss="enAltLink"]');
       enAltLink.textContent = t.enAltLink;
@@ -347,6 +351,7 @@
       '<p class="ef-qr-sub ef-qr-pick-hint" data-ss="supportPickHint"></p>' +
       '<div class="ef-qr-amounts" role="group">' + amountsHtml + "</div>" +
       '<p class="ef-qr-other-row"><a class="ef-qr-other-link" data-no-qr="1" target="_blank" rel="noopener noreferrer"></a></p>' +
+      '<p class="ef-qr-other-row"><a class="ef-qr-kofi-link" data-no-qr="1" target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/eunofield"></a></p>' +
       '<div class="ef-qr-pay-panel">' +
       '<img class="ef-qr-img" width="136" height="136" alt="">' +
       '<div class="ef-qr-pay-body">' +
@@ -358,6 +363,7 @@
       "</div>" +
       '<div data-ef-lang-box="en" hidden>' +
       '<p class="ef-qr-sub" data-ss="enStatus"></p>' +
+      '<p class="ef-qr-en-kofi"><a class="ef-qr-btn" data-no-qr="1" data-ss="enKofiBtn" target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/eunofield"></a></p>' +
       '<p class="ef-qr-en-alt"><span data-ss="enAltPrefix"></span><a data-no-qr="1" data-ss="enAltLink" target="_blank" rel="noopener noreferrer"></a></p>' +
       "</div>" +
       "</div>" +
@@ -385,6 +391,10 @@
       }
       if (e.target.closest && e.target.closest(".ef-qr-action-btn")) {
         sendPulse("github_click");
+        return;
+      }
+      if (e.target.closest && (e.target.closest(".ef-qr-kofi-link") || e.target.closest('[data-ss="enKofiBtn"]'))) {
+        sendPulse("kofi_out");
         return;
       }
       if (e.target.closest && (e.target.closest(".ef-qr-btn") || e.target.closest('[data-ss="enAltLink"]'))) {

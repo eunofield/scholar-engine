@@ -131,6 +131,9 @@
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
+    document.querySelectorAll('a[href^="https://eunofield.com/support"]').forEach((a) => {
+      a.setAttribute("href", target === "zh" ? "https://eunofield.com/support?lang=zh" : "https://eunofield.com/support");
+    });
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, target);
