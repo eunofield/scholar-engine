@@ -4,10 +4,13 @@
   --surface: #FFFFFF;
   --ink: #14211C;
   --ink-muted: #52605A;
+  --pine: #174536;
   --accent: #1E5643;
   --accent-hover: #174536;
+  --sage: #7BC0A6;
+  --sand: #C8B898;
   --border: rgba(20, 33, 28, 0.11);
-  --header-bg: rgba(248, 248, 245, 0.92);
+  --border-sand: rgba(200, 184, 152, 0.30);
   --code-bg: #14211C;
   --code-ink: #F8F8F5;
 
@@ -59,23 +62,19 @@ a {
   padding-right: var(--gutter);
 }
 
-/* Header: borderless at y=0, clean separation on scroll */
+/* Deep Pine Brand Header Frame */
 .site-header {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   z-index: 40;
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out), backdrop-filter 0.2s var(--ease-out);
+  background: var(--pine);
+  color: #FFFFFF;
+  border-bottom: 1px solid var(--border-sand);
+  transition: box-shadow 0.2s var(--ease-out);
 }
 
 .site-header.is-scrolled {
-  background: var(--header-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom-color: var(--border);
+  box-shadow: 0 6px 20px rgba(20, 33, 28, 0.16);
 }
 
 .header-inner {
@@ -83,29 +82,26 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 68px;
-}
-
-.brand-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.brand-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  min-height: 64px;
 }
 
 .wordmark {
   display: inline-flex;
   align-items: baseline;
+  gap: 0.55rem;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: 1;
   letter-spacing: -0.02em;
+  color: #FFFFFF;
   white-space: nowrap;
+}
+
+.wordmark-emblem {
+  height: 0.62em;
+  width: auto;
+  flex-shrink: 0;
 }
 
 .wordmark-zh {
@@ -115,10 +111,10 @@ a {
 html[lang="zh-Hans"] .wordmark-zh {
   display: inline-flex;
   order: 1;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: var(--ink);
+  color: #FFFFFF;
 }
 
 html[lang="zh-Hans"] .wordmark-en {
@@ -128,24 +124,24 @@ html[lang="zh-Hans"] .wordmark-en {
   font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--ink-muted);
+  color: rgba(248, 248, 245, 0.78);
 }
 
 html[lang="zh-Hans"] .wordmark-en::before {
   content: "";
   display: inline-block;
   width: 1px;
-  height: 0.9em;
-  margin: 0 0.55rem;
-  background-color: var(--border);
+  height: 0.76em;
+  margin: 0 0.5rem 0 0;
+  background-color: rgba(200, 184, 152, 0.42);
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 1.8vw, 1.5rem);
+  gap: clamp(0.95rem, 1.6vw, 1.4rem);
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: rgba(248, 248, 245, 0.80);
 }
 
 .site-nav a {
@@ -154,7 +150,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 }
 
 .site-nav a:hover {
-  color: var(--accent);
+  color: #FFFFFF;
 }
 
 .header-actions {
@@ -163,52 +159,67 @@ html[lang="zh-Hans"] .wordmark-en::before {
   gap: 0.75rem;
 }
 
+.nav-share-btn {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #FFFFFF;
+  padding: 5px 12px;
+  border: 1px solid rgba(200, 184, 152, 0.45);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.10);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+}
+
+.nav-share-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--sand);
+}
+
+.nav-support-link {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: rgba(248, 248, 245, 0.80);
+  white-space: nowrap;
+  transition: color 0.16s var(--ease-out);
+}
+
+.nav-support-link:hover {
+  color: #FFFFFF;
+}
+
 .lang-switch {
   display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
+  padding: 2px;
+  border: 1px solid rgba(200, 184, 152, 0.36);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .lang-option {
   border: 0;
   background: transparent;
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
+  color: rgba(248, 248, 245, 0.78);
+  font-size: 0.8125rem;
   font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 3px;
   cursor: pointer;
   transition: background 0.18s var(--ease-out), color 0.18s var(--ease-out);
 }
 
 .lang-option.is-active {
-  background: var(--accent);
-  color: #FFFFFF;
+  background: #FFFFFF;
+  color: var(--pine);
 }
 
-.nav-gh {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent);
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  white-space: nowrap;
-  transition: border-color 0.16s var(--ease-out);
-}
-
-.nav-gh:hover {
-  border-color: var(--accent);
-}
-
-/* Hero: full-bleed from y=0, centered monumental headline + wide interactive stage */
+/* Hero: editorial opening + wide interactive stage */
 .hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(6.5rem, 11vw, 8.25rem) 0 clamp(3.5rem, 6vw, 5rem);
+  padding: clamp(3.25rem, 6vw, 4.75rem) 0 clamp(3.5rem, 6vw, 5rem);
   border-bottom: 1px solid var(--border);
   background:
     radial-gradient(960px 420px at 50% -10%, rgba(23, 69, 54, 0.10), transparent 72%),
@@ -229,8 +240,8 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-weight: 600;
   color: var(--accent);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 1px solid var(--sand);
+  border-radius: 4px;
   padding: 4px 12px;
   margin-bottom: 1.1rem;
   transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
@@ -259,8 +270,10 @@ html[lang="zh-Hans"] .wordmark-en::before {
 
 .hero-cta-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  gap: 0.75rem;
 }
 
 .btn {
@@ -268,10 +281,10 @@ html[lang="zh-Hans"] .wordmark-en::before {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  font-size: var(--text-body);
+  font-size: var(--text-sm);
   font-weight: 600;
-  padding: 0.78rem 1.5rem;
-  border-radius: 10px;
+  padding: 0.75rem 1.45rem;
+  border-radius: 4px;
   border: 1px solid transparent;
   cursor: pointer;
   transition: transform 0.16s var(--ease-out), background 0.16s var(--ease-out);
@@ -328,7 +341,8 @@ html[lang="zh-Hans"] .wordmark-en::before {
   margin: 0 auto;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-top: 3px solid var(--pine);
+  border-radius: 4px;
   box-shadow: 0 22px 54px rgba(19, 32, 27, 0.09);
   overflow: hidden;
   transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
@@ -383,7 +397,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .stage-item {
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 1rem 1.15rem;
 }
 
@@ -471,7 +485,8 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .prompt-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-left: 3px solid var(--pine);
+  border-radius: 4px;
   padding: 1.5rem;
 }
 
@@ -496,7 +511,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-size: var(--text-sm);
   font-weight: 600;
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--ink);
@@ -512,7 +527,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .prompt-box {
   margin: 0;
   padding: 1.1rem 1.2rem;
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   font-family: var(--font-sans);
@@ -624,32 +639,41 @@ html[lang="zh-Hans"] .wordmark-en::before {
 }
 
 
-/* Editorial Stance Section */
+/* Deep Pine Manifesto Band */
+.section-manifesto {
+  background: var(--pine);
+  color: #FFFFFF;
+  border-top: 1px solid var(--border-sand);
+  border-bottom: 1px solid var(--border-sand);
+}
+
+.section-manifesto .section-title {
+  color: var(--sand);
+  font-size: 0.9375rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
+}
+
 .stance-prose {
   max-width: 62ch;
 }
 
 .stance-prose p {
-  margin: 0 0 1.15rem;
-  font-size: var(--text-body);
-  line-height: 1.85;
-  color: var(--ink-muted);
-}
-
-.stance-prose p:first-of-type {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.stance-prose p:last-child {
-  margin-bottom: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  line-height: 1.55;
+  color: #FFFFFF;
 }
 
 /* Collapsible Developer Reference */
 .dev-details {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 0.25rem 1.25rem;
 }
 
@@ -695,7 +719,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .code-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -724,12 +748,13 @@ html[lang="zh-Hans"] .wordmark-en::before {
   flex: 1;
 }
 
-/* Footer */
+/* Deep Pine Footer Frame */
 .site-footer {
-  border-top: 1px solid var(--border);
+  background: var(--pine);
+  border-top: 1px solid var(--border-sand);
   padding: 2rem 0;
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: rgba(248, 248, 245, 0.76);
 }
 
 .footer-inner {
@@ -740,14 +765,31 @@ html[lang="zh-Hans"] .wordmark-en::before {
   gap: 1rem;
 }
 
+.footer-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.footer-emblem {
+  height: 0.66em;
+  width: auto;
+  flex-shrink: 0;
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
 }
 
+.footer-links a {
+  color: rgba(248, 248, 245, 0.80);
+  transition: color 0.16s var(--ease-out);
+}
+
 .footer-links a:hover {
-  color: var(--accent);
+  color: #FFFFFF;
 }
 
 @media (max-width: 920px) {

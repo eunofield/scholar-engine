@@ -5,10 +5,13 @@
       nav_sources: "Books & Sources",
       nav_features: "Capabilities",
       nav_developers: "Developers",
+      nav_share: "Share",
+      nav_support: "Support",
       hero_eyebrow: "By Eunofield ↗",
       hero_title: "An AI research workbench built for humanities and philosophy.",
       hero_subtitle:
         "No technical background required. Ask your AI assistant to organize question-based notes, compare original texts with translations by standard pagination, check every direct quote, and build clean offline reading pages.",
+      cta_quickstart: "Quick Start ↓",
       cta_demo: "View a Sample Research Note ↗",
       preview_label: "Offline Research Note Sample · Click to read the full page",
       mock_q: "Research Question: What is Causality?",
@@ -189,10 +192,9 @@
     });
   });
 
-  const shareBtn = document.getElementById("share-site-btn");
   const shareFeedback = document.getElementById("share-feedback");
-  if (shareBtn) {
-    shareBtn.addEventListener("click", async () => {
+  document.querySelectorAll("[data-share-trigger]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
       const isEn = document.documentElement.lang === "en";
       const text = isEn
         ? "Check out ScholarEngine (by Eunofield): an AI research workbench for humanities and philosophy with primary-source verification, free for personal & noncommercial use: https://scholar.eunofield.com"
@@ -221,11 +223,18 @@
         }
         document.body.removeChild(ta);
       }
+      if (btn.id !== "share-site-btn" && copied) {
+        const key = btn.getAttribute("data-i18n");
+        btn.textContent = isEn ? "Copied ✓" : "已复制 ✓";
+        setTimeout(() => {
+          btn.textContent = (isEn && I18N.en[key]) ? I18N.en[key] : (zhDefaults[key] || "分享");
+        }, 1600);
+      }
       if (shareFeedback) {
         shareFeedback.textContent = copied
           ? (isEn ? "Copied share note—feel free to pass it along." : "已复制推荐语，欢迎分享。")
           : (isEn ? "Could not copy automatically—please share the page link." : "当前环境限制自动复制，可直接转发本页链接。");
       }
     });
-  }
+  });
 })();
