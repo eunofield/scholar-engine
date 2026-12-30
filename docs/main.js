@@ -80,8 +80,8 @@
       footer_skill: "AI Protocol (SKILL.md)",
       support_sec_title: "Free Access & Support",
       support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated—it helps the author continue developing and maintaining quality work so that more people can benefit.",
-      support_sec_cta: "Ways to support →",
-      footer_support: "Support",
+      share_sec_cta: "Share with Friends",
+      support_sec_cta: "Support →",
     },
   };
 
@@ -188,4 +188,44 @@
       }
     });
   });
+
+  const shareBtn = document.getElementById("share-site-btn");
+  const shareFeedback = document.getElementById("share-feedback");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const isEn = document.documentElement.lang === "en";
+      const text = isEn
+        ? "Check out ScholarEngine (by Eunofield): an AI research workbench for humanities and philosophy with primary-source verification, free for personal & noncommercial use: https://scholar.eunofield.com"
+        : "推荐《学术引擎 · ScholarEngine》（Eunofield 晴旷之野）：面向人文与哲学研究的 AI 协作工作台，支持多版本原典对照与逐字引文核验，个人及非商业使用免费：https://scholar.eunofield.com";
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+      }
+      if (shareFeedback) {
+        shareFeedback.textContent = copied
+          ? (isEn ? "Copied share note—feel free to pass it along." : "已复制推荐语，欢迎分享。")
+          : (isEn ? "Could not copy automatically—please share the page link." : "当前环境限制自动复制，可直接转发本页链接。");
+      }
+    });
+  }
 })();

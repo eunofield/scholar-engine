@@ -13,7 +13,6 @@
   <link rel="canonical" href="https://scholar.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=2.3.0">
-  <link rel="stylesheet" href="./support-qr.css?v=20261226c">
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -264,7 +263,11 @@ uv run scholar compile plato \
           <h2 class="section-title" data-i18n="support_sec_title">免费使用与支持</h2>
           <p class="section-desc" data-i18n="support_sec_body">本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，助力作者持续开发与维护更多优质作品，让更多人受益。</p>
         </div>
-        <p><a class="btn btn-secondary" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">了解支持与赞赏方式 →</a></p>
+        <div class="support-actions">
+        <button type="button" class="btn btn-primary" id="share-site-btn" data-i18n="share_sec_cta">分享给朋友</button>
+        <a class="btn btn-secondary" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">支持项目 →</a>
+      </div>
+      <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
@@ -276,13 +279,11 @@ uv run scholar compile plato \
         <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">查看研究笔记示例</a>
         <a href="https://github.com/eunofield/scholar-engine/blob/main/skills/scholar-research/SKILL.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_skill">AI 使用协议 (SKILL.md)</a>
         <a href="https://github.com/eunofield/scholar-engine" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="footer_support">支持项目</a>
         <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">eunofield.com</a>
       </div>
     </div>
   </footer>
 
-  <script src="./main.js?v=2.3.0"></script>
-  <script src="./support-qr.js?v=20261230b" data-qr="./" defer></script>
+  <script src="./main.js?v=2.3.1"></script>
 </body>
 </html>

@@ -290,6 +290,37 @@ html[lang="zh-Hans"] .wordmark-en::before {
   background: var(--accent-hover);
 }
 
+.btn-secondary {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: rgba(23, 69, 54, 0.35);
+}
+
+.btn-secondary:hover {
+  background: #EBF5F0;
+  border-color: var(--accent);
+}
+
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.share-feedback {
+  margin: 0.65rem 0 0;
+  min-height: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.share-feedback:empty {
+  display: none;
+}
+
 /* Wide Interactive Stage */
 .stage-shell {
   display: block;
