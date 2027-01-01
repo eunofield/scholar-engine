@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#174536">
   <link rel="canonical" href="https://scholar.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=2.4.2">
+  <link rel="stylesheet" href="./styles.css?v=2.4.3">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content" data-i18n="skip_link">跳至主要内容</a>
@@ -24,11 +24,15 @@
         <img class="wordmark-emblem" src="./eunofield-emblem-white-inline.svg" alt="" aria-hidden="true">
         <span class="wordmark-en">ScholarEngine</span><span class="wordmark-zh">学术引擎</span>
       </a>
-      <nav class="site-nav" aria-label="主导航" data-aria-i18n="aria_nav">
+      <nav class="site-nav" id="primary-nav" aria-label="主导航" data-aria-i18n="aria_nav">
         <a href="#howto" data-i18n="nav_howto">怎么用</a>
         <a href="#sources" data-i18n="nav_sources">支持哪些书和资料</a>
         <a href="#features" data-i18n="nav_features">能帮你做什么</a>
         <a href="#developers" data-i18n="nav_developers">开发者参考</a>
+        <div class="nav-mobile-actions">
+          <button type="button" class="nav-share-btn" data-share-trigger data-i18n="nav_share">分享</button>
+          <a class="nav-support-link" href="https://eunofield.com/support?lang=zh" target="_blank" rel="noopener noreferrer" data-i18n="nav_support">支持</a>
+        </div>
       </nav>
       <div class="header-actions">
         <button type="button" class="nav-share-btn" data-share-trigger data-i18n="nav_share">分享</button>
@@ -37,6 +41,10 @@
           <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
           <button type="button" class="lang-option is-active" data-lang="zh" aria-pressed="true">中文</button>
         </div>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="展开导航菜单">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label" data-i18n="nav_menu">菜单</span>
+        </button>
       </div>
     </div>
   </header>
@@ -291,6 +299,6 @@ uv run scholar compile plato \
     </div>
   </footer>
 
-  <script src="./main.js?v=2.4.2"></script>
+  <script src="./main.js?v=2.4.3"></script>
 </body>
 </html>

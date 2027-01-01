@@ -12,6 +12,7 @@
       nav_developers: "Developers",
       nav_share: "Share",
       nav_support: "Support",
+      nav_menu: "Menu",
       hero_title: "An AI research workbench built for humanities and philosophy.",
       hero_subtitle:
         "No technical background required. Ask your AI assistant to organize question-based notes, compare original texts with translations by standard pagination, check every direct quote, and build clean offline reading pages.",
@@ -158,6 +159,12 @@
     document.querySelectorAll('a[href^="https://eunofield.com/support"]').forEach((a) => {
       a.setAttribute("href", target === "zh" ? "https://eunofield.com/support?lang=zh" : "https://eunofield.com/support?lang=en");
     });
+    const navToggle = document.getElementById("nav-toggle");
+    const siteHeader = document.getElementById("site-header");
+    if (navToggle && siteHeader) {
+      const isOpen = siteHeader.classList.contains("nav-open");
+      navToggle.setAttribute("aria-label", target === "en" ? (isOpen ? "Close navigation menu" : "Open navigation menu") : (isOpen ? "收起导航菜单" : "展开导航菜单"));
+    }
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, target);
@@ -194,6 +201,40 @@
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+
+    const navToggle = document.getElementById("nav-toggle");
+    const primaryNav = document.getElementById("primary-nav");
+    if (navToggle && primaryNav) {
+      const setNavOpen = (open) => {
+        header.classList.toggle("nav-open", open);
+        navToggle.setAttribute("aria-expanded", String(open));
+        const isEn = document.documentElement.lang === "en";
+        navToggle.setAttribute("aria-label", isEn ? (open ? "Close navigation menu" : "Open navigation menu") : (open ? "收起导航菜单" : "展开导航菜单"));
+      };
+      navToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setNavOpen(!header.classList.contains("nav-open"));
+      });
+      primaryNav.addEventListener("click", (e) => {
+        if (e.target && e.target.closest("a")) setNavOpen(false);
+      });
+      document.addEventListener("click", (e) => {
+        if (header.classList.contains("nav-open") && !header.contains(e.target)) {
+          setNavOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && header.classList.contains("nav-open")) {
+          setNavOpen(false);
+          navToggle.focus();
+        }
+      });
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 820 && header.classList.contains("nav-open")) {
+          setNavOpen(false);
+        }
+      });
+    }
   }
 
   document.querySelectorAll(".copy-btn").forEach((btn) => {
